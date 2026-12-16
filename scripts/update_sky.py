@@ -104,6 +104,7 @@ def inspect_region(region, output, aapt, force=False):
         fingerprint = sha256(json.dumps(sorted((n, archive.getinfo(n).CRC, archive.getinfo(n).file_size)
             for n in archive.namelist() if n == 'AndroidManifest.xml' or n.startswith('classes') or
             n == 'lib/arm64-v8a/libBootloader.so' or
+            re.search(r'(?:^|/)_ntcfgss[0-9]*\.dat$', n, re.I) or
             re.fullmatch(r'assets/Data/Levels/[^/]+/Objects\.level\.bin', n)), separators=(',', ':')).encode())
         identity = dict(metadata, region=region, apk_bytes=remote.size,
                         package_entries_sha256=fingerprint,
@@ -113,7 +114,7 @@ def inspect_region(region, output, aapt, force=False):
                         download_url=url, **catalog)
         matching = all(old.get(k) == v for k, v in identity.items() if k != 'download_url')
         complete = all((destination / n).exists() for n in
-                       ('version.json', 'build-config.json', 'map-hashes.json', 'map-hashes.csv', 'netversion.json'))
+                       ('version.json', 'build-config.json', 'map-hashes.json', 'map-hashes.csv', 'netversion.json', 'ntcfgss.json'))
         if matching and complete and not force:
             if old.get('download_url') != url:
                 write_json(destination / 'version.json', dict(old, download_url=url))
@@ -122,27 +123,20 @@ def inspect_region(region, output, aapt, force=False):
                         version=metadata['version'], version_code=metadata['version_code'],
                         package=metadata['package'], download_url=url, bytes_fetched=remote.fetched)
         print(region, 'extracting', metadata['version'], metadata['version_code'], flush=True)
-        build, rows, patches, native = inspect_archive(archive, require_build=region == 'intl')
+        build, rows, patches, native, ntcfgss = inspect_archive(archive)
         if build is not None:
             if (str(build['VERSION_CODE']) != metadata['version_code'] or
                     version_core(build['VERSION_NAME']) != version_core(metadata['version']) or
                     version_core(build['SKY_VERSION']) != version_core(metadata['version'])):
                 raise ValueError('Manifest and BuildConfig versions disagree')
-            allowed_app_ids = {metadata['package']}
-            if region == 'intl':
-                allowed_app_ids.add('com.tgc.sky.android')
+            # Both official manifests use TGC's shared BuildConfig namespace.
+            # The APK manifest, version/build and source are validated separately.
+            allowed_app_ids = {metadata['package'], 'com.tgc.sky.android'}
             if build['APPLICATION_ID'] not in allowed_app_ids:
                 raise ValueError('BuildConfig application ID does not match this region')
             if not re.fullmatch(r'[0-9]+-[a-fA-F0-9]{64}', build['SKY_BUILD_ACCESS_KEY']):
                 raise ValueError('Unrecognized compiled Sky build-access-key format')
             build.update(status='extracted', source='com.tgc.sky.BuildConfig static DEX fields')
-        else:
-            # The official NetEase APK currently contains a small shell DEX without
-            # this TGC class. Map/native extraction must not depend on that class.
-            build = {'status': 'build_config_not_exposed', 'source': 'AndroidManifest.xml',
-                     'APPLICATION_ID': metadata['package'], 'VERSION_NAME': metadata['version'],
-                     'VERSION_CODE': int(metadata['version_code']), 'SKY_BUILD_ACCESS_KEY': None,
-                     'note': 'No readable TGC BuildConfig in this NetEase APK; no key is inferred or copied from another server.'}
         stamp = now()
         common = dict(region=region, package=metadata['package'], version=metadata['version'],
                       version_code=metadata['version_code'], generated_at=stamp,
@@ -158,6 +152,7 @@ def inspect_region(region, output, aapt, force=False):
             write_json(stage / 'build-config.json', dict(common, **build))
             write_json(stage / 'map-hashes.json', maps)
             write_json(stage / 'netversion.json', netversion)
+            write_json(stage / 'ntcfgss.json', dict(common, **ntcfgss))
             with (stage / 'map-hashes.csv').open('w', encoding='utf-8', newline='') as stream:
                 writer = csv.DictWriter(stream, fieldnames=['scene', 'level_id', 'short_hash',
                     'base_short_hash', 'status', 'source_sha256'], extrasaction='ignore')
@@ -173,6 +168,7 @@ def inspect_region(region, output, aapt, force=False):
         return dict(region=region, status='updated', checked_at=stamp, package=metadata['package'],
                     version=metadata['version'], version_code=metadata['version_code'],
                     maps=len(rows), resolved=maps['resolved'], netversion_status=native['status'],
+                    ntcfgss_total=ntcfgss['total'], ntcfgss_decoded=ntcfgss['decoded'],
                     download_url=url, bytes_fetched=remote.fetched)
 
 
@@ -264,7 +260,7 @@ def main():
         saved = load_json(args.output / 'bese' / 'sky' / region / 'version.json')
         previous.setdefault('regions', {})[region] = dict(result, current=saved,
             files={name: region + '/' + name + '.json' for name in
-                   ('version', 'build-config', 'map-hashes', 'netversion')})
+                   ('version', 'build-config', 'map-hashes', 'netversion', 'ntcfgss')})
     if 'downloads' in results:
         previous['downloads'] = results['downloads']
     write_json(index, previous)

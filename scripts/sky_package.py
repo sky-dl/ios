@@ -6,6 +6,7 @@ import re
 import struct
 import time
 import zipfile
+import zlib
 from urllib.parse import urlparse
 
 import requests
@@ -189,6 +190,55 @@ def uleb(data, pos):
         if byte < 128:
             return value, pos
     raise ValueError('Invalid DEX ULEB128')
+
+
+def dex_integrity(data):
+    if len(data) < 112 or not re.fullmatch(rb'dex\n[0-9]{3}\x00', data[:8]):
+        return False
+    size, header, endian = struct.unpack_from('<III', data, 32)
+    return (size == len(data) and header == 112 and endian == 0x12345678 and
+            hashlib.sha1(data[32:]).digest() == data[12:32] and
+            zlib.adler32(data[12:]) & 0xFFFFFFFF == struct.unpack_from('<I', data, 8)[0])
+
+
+def decode_ntcfgss(data):
+    """Recover the key from the DEX magic; discover the encoded prefix length.
+
+    The container uses 1 KiB blocks with a +2 key step and leaves 0/key bytes
+    unchanged. Accept only the prefix length that restores both original DEX
+    SHA1 and Adler32. Neither the XOR key nor the number of blocks is fixed.
+    """
+    if dex_integrity(data):
+        return data, {'decoder': 'plain_dex', 'decoded_sha256': sha256(data)}
+    if len(data) < 112:
+        raise ValueError('NTCFGSS container is too short')
+    base = data[0] ^ ord('d')
+    prefix = bytearray()
+    for block in range(min(64, (len(data) + 1023) // 1024)):
+        key = (base + 2 * block) & 255
+        translation = bytes(byte if byte in (0, key) else byte ^ key for byte in range(256))
+        prefix.extend(data[block * 1024:(block + 1) * 1024].translate(translation))
+        if block == 0:
+            if (not re.fullmatch(rb'dex\n[0-9]{3}\x00', prefix[:8]) or
+                    struct.unpack_from('<III', prefix, 32) != (len(data), 112, 0x12345678)):
+                raise ValueError('Unsupported NTCFGSS header encoding')
+        candidate = bytes(prefix) + data[len(prefix):]
+        if dex_integrity(candidate):
+            return candidate, {'decoder': 'ntcfgss-xor-prefix-blocks-v1',
+                               'xor_base': base, 'encoded_blocks': block + 1,
+                               'encoded_prefix_bytes': len(prefix),
+                               'sha1_verified': True, 'adler32_verified': True,
+                               'decoded_sha256': sha256(candidate)}
+    raise ValueError('NTCFGSS original DEX checksums could not be restored')
+
+
+def ntcfgss_entries(names):
+    result = []
+    for name in names:
+        match = re.search(r'(?:^|/)_ntcfgss([0-9]*)\.dat$', name, re.I)
+        if match:
+            result.append((int(match[1]) if match[1] else 1, name))
+    return sorted(result)
 
 
 def dex_build_config(data):
@@ -383,16 +433,42 @@ def native_netversion(data):
 
 def inspect_archive(archive, require_build=True):
     names = archive.namelist()
-    build = None
+    builds = []
     for name in sorted(n for n in names if re.fullmatch(r'classes(?:[0-9]+)?\.dex', n)):
         data = read_entry(archive, name, 64 * 1024 * 1024)
         values = dex_build_config(data)
         if values:
-            if build:
-                raise ValueError('Multiple APK DEX files define Sky BuildConfig')
-            build = dict(values, dex=name, dex_sha256=sha256(data))
+            builds.append(dict(values, dex=name, dex_sha256=sha256(data)))
+    scan = []
+    for ordinal, name in ntcfgss_entries(names):
+        data = read_entry(archive, name, 64 * 1024 * 1024)
+        row = {'entry': name, 'ordinal': ordinal, 'bytes': len(data), 'source_sha256': sha256(data)}
+        try:
+            decoded, details = decode_ntcfgss(data)
+            values = dex_build_config(decoded)
+            row.update(details, status='decoded', build_config_found=values is not None)
+            if values:
+                builds.append(dict(values, dex=name, dex_sha256=sha256(decoded),
+                                   encoded_source_sha256=sha256(data)))
+        except (ValueError, IndexError, struct.error) as error:
+            # Inspect all subsequent files even when one numbered container fails.
+            row.update(status='decode_failed', error=str(error)[:160])
+        scan.append(row)
+        print('ntcfgss', ordinal, name, row['status'],
+              'build_config=' + str(row.get('build_config_found', False)).lower(), flush=True)
+    ntcfgss = {'total': len(scan), 'decoded': sum(r['status'] == 'decoded' for r in scan),
+               'files': scan}
+    signatures = {tuple((key, b.get(key)) for key in ('APPLICATION_ID', 'SKY_BUILD_ACCESS_KEY',
+        'SKY_VERSION', 'VERSION_CODE', 'VERSION_NAME')) for b in builds}
+    if len(signatures) > 1:
+        raise ValueError('Conflicting BuildConfig values across APK DEX containers')
+    build = builds[0] if builds else None
+    if build:
+        build['source_entries'] = [b['dex'] for b in builds]
     if build is None and require_build:
-        raise ValueError('com.tgc.sky.BuildConfig was not found')
+        raise ValueError('com.tgc.sky.BuildConfig was not found in normal or numbered NTCFGSS DEX files')
+    if any(row['status'] != 'decoded' for row in scan):
+        raise ValueError('Not all numbered NTCFGSS files passed original DEX integrity checks')
     rows = []
     patches = sorted(n for n in names if re.search(r'patchlevels?', n, re.I))
     for name in sorted(names):
@@ -413,4 +489,4 @@ def inspect_archive(archive, require_build=True):
     native_name = 'lib/arm64-v8a/libBootloader.so'
     native = native_netversion(read_entry(archive, native_name)) if native_name in names else {
         'status': 'native_library_missing', 'package_tail5': [None] * 5}
-    return build, rows, patches, native
+    return build, rows, patches, native, ntcfgss

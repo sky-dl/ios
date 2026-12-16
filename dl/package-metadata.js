@@ -38,6 +38,12 @@
           link.target = '_blank';
           link.rel = 'noopener';
         }
+        if (region === 'cn') {
+          const link = add(article, 'a', 'key 分段解析记录');
+          link.href = new URL(`${region}/ntcfgss.json`, base).href;
+          link.target = '_blank';
+          link.rel = 'noopener';
+        }
         try {
           const net = await fetch(new URL(`${region}/netversion.json?t=${Date.now()}`, base), {cache: 'no-store'});
           if (!net.ok) throw new Error('NetVersion unavailable');

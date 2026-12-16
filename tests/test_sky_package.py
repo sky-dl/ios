@@ -1,14 +1,16 @@
 import json
 import io
+import hashlib
 import struct
 import sys
 import unittest
 import zipfile
+import zlib
 from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from sky_package import check_url, fnv, map_hash, RemoteAPK, inspect_archive
+from sky_package import check_url, fnv, map_hash, RemoteAPK, inspect_archive, decode_ntcfgss, ntcfgss_entries
 
 
 class PackageTests(unittest.TestCase):
@@ -56,11 +58,38 @@ class PackageTests(unittest.TestCase):
         with zipfile.ZipFile(buffer) as archive:
             with self.assertRaises(ValueError):
                 inspect_archive(archive)
-            build, rows, patches, native = inspect_archive(archive, require_build=False)
+            build, rows, patches, native, scan = inspect_archive(archive, require_build=False)
         self.assertIsNone(build)
         self.assertEqual(rows[0]['status'], 'base_resource_hash')
         self.assertEqual(rows[0]['level_id'], 3526133726)
         self.assertEqual(native['status'], 'native_library_missing')
+
+    def test_numbered_container_discovery_is_numeric_and_not_fixed(self):
+        names = ['assets/_ntcfgss10.dat', 'assets/_ntcfgss4.dat', 'classes.dex',
+                 'assets/_ntcfgss.dat', 'assets/_ntcfgss2.dat', 'assets/_ntcfgss27.dat']
+        self.assertEqual([x[0] for x in ntcfgss_entries(names)], [1, 2, 4, 10, 27])
+
+    def test_dynamic_container_key_and_prefix_are_integrity_checked(self):
+        raw = bytearray(bytes(range(256)) * 30)
+        raw[:8] = b'dex\n038\0'
+        struct.pack_into('<III', raw, 32, len(raw), 112, 0x12345678)
+        raw[12:32] = hashlib.sha1(raw[32:]).digest()
+        struct.pack_into('<I', raw, 8, zlib.adler32(raw[12:]) & 0xFFFFFFFF)
+        raw = bytes(raw)
+        for base, blocks in [(0x21, 1), (0x8B, 3), (0x42, 5)]:
+            encoded = bytearray(raw)
+            for block in range(blocks):
+                key = (base + 2 * block) & 255
+                for pos in range(block * 1024, min((block + 1) * 1024, len(raw))):
+                    if encoded[pos] not in (0, key):
+                        encoded[pos] ^= key
+            restored, info = decode_ntcfgss(bytes(encoded))
+            self.assertEqual(restored, raw)
+            self.assertEqual((info['xor_base'], info['encoded_blocks']), (base, blocks))
+            self.assertTrue(info['sha1_verified'] and info['adler32_verified'])
+            encoded[-1] ^= 1
+            with self.assertRaises(ValueError):
+                decode_ntcfgss(bytes(encoded))
 
     def test_range_reader_cache_and_boundaries(self):
         payload = b'PK\x03\x04' + bytes(range(256)) * 10000

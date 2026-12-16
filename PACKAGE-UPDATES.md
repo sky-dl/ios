@@ -7,12 +7,12 @@
 ## 输出
 
 - `bese/sky/manifest.json`：本次状态和每服最近成功结果。
-- `bese/sky/cn/`、`bese/sky/intl/`：`version.json`、`build-config.json`、`map-hashes.json`、`map-hashes.csv`、`netversion.json`。
+- `bese/sky/cn/`、`bese/sky/intl/`：`version.json`、`build-config.json`、`map-hashes.json`、`map-hashes.csv`、`netversion.json`、`ntcfgss.json`。
 - `bese/com.tgc.sky.android/`：兼容已有页面的 `huawei.json`、图标、`sky.json`、`status.json` 和 `BuildConfig.txt`。
 
 BuildConfig key 指安装包内公开编译的 `SKY_BUILD_ACCESS_KEY`，不是 GitHub、Tailscale 或玩家会话密钥。
 
-网易当前包只有壳 DEX，没有可读取的 TGC BuildConfig。国服版本从清单读取，地图和原生库继续独立提取；其 `build-config.json` 明确输出 `build_config_not_exposed` 和 null key，不借用国际服 key。国际服必须成功读取并交叉验证 BuildConfig 才发布新版本。
+国服扫描普通 DEX 和包内实际存在的全部 `_ntcfgss*.dat`，未带编号的 `_ntcfgss.dat` 视为第 1 段，随后按数字顺序读取，编号不写死，找到 key 后仍完成剩余文件校验。每份文件从 DEX 魔数推导编码基值，逐个 1 KiB 块恢复编码前缀，以原始 SHA1 和 Adler32 同时通过确定前缀长度；不是固定使用某个 XOR key 或某个文件编号。恢复的 BuildConfig 与 APK 清单版本、build 交叉验证。冲突或解码失败则保留上次成功结果。`ntcfgss.json` 记录每段来源、文件 SHA256、解码方式和命中位置，不发布恢复后的 DEX 二进制。
 
 ## 地图哈希
 
