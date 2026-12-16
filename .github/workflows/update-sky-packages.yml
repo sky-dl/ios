@@ -78,7 +78,16 @@ jobs:
           if ! git diff --cached --quiet; then
             git commit -m 'Update version-bound Sky package metadata'
             auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
-            git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push origin HEAD:main
+            pushed=false
+            for attempt in 1 2 3; do
+              git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" fetch origin main
+              git rebase origin/main
+              if git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push origin HEAD:main; then
+                pushed=true
+                break
+              fi
+            done
+            test "$pushed" = true
           fi
       - name: Assemble Pages site
         run: |
