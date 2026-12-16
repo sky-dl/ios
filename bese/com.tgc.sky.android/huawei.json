@@ -1,0 +1,26 @@
+{
+  "update_count": 7,
+  "last_updated": "2026-11-27T06:48:03+08:00",
+  "downloads": {
+    "huawei": "https://appdlc-dra.hispace.dbankcloud.com/dl/appdl/application/apk/21/216bdc56b259421294017d4f5fcd2b41/com.tgc.sky.android.huawei.2611260218.apk?maple=0&trackId=0&distOpEntity=HKS",
+    "hms": "https://appdlc-dra.hispace.dbankcloud.com/dl/appdl/application/apk/cd/cd10e97c93574fa8b37fbbc9516bfa96/com.huawei.hwid.2611190942.apk?maple=0&trackId=0&distOpEntity=HWSW"
+  },
+  "apps": {
+    "huawei": {
+      "package": "com.tgc.sky.android.huawei",
+      "version": "0.35.6 (433304)",
+      "version_code": "433304",
+      "updated_at": "2026-11-26T02:18:00+08:00",
+      "icon": "huawei-icon.png",
+      "icon_sha256": "34f8b0d6fb53707e24a5fab086d9b7f9fbe38c0bf25390579d235fbf0bb8b6dd"
+    },
+    "hms": {
+      "package": "com.huawei.hwid",
+      "version": "6.16.2.300",
+      "version_code": "61602300",
+      "updated_at": "2026-11-19T09:42:00+08:00",
+      "icon": "hms-icon.png",
+      "icon_sha256": "81be10ce500beba0a4ba9af4c0767f336390377ddcab759ff56e46278f932c20"
+    }
+  }
+}
