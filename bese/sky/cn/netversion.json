@@ -24,16 +24,5 @@
   "first_field_formula": "fold16(runtime_manager_hash)",
   "last_field_formula": "runtime_protocol_u16",
   "tail5": null,
-  "live_server_verified": false,
-  "reference_tail5": [
-    22993,
-    23568,
-    0,
-    0,
-    25536
-  ],
-  "reference_status": "previous_capture_reference",
-  "reference_evidence": "Local JoinProtocolDefaults.kt; CN JoinGame evidence dated 2026-12-12",
-  "sv_reference": 443,
-  "cv_reference": 5131
+  "live_server_verified": false
 }

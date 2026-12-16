@@ -49,10 +49,8 @@
           if (Array.isArray(tail) && tail.length === 5) {
             add(article, 'p', `包内五项：${tail.map(x => x === null ? '待解析' : x).join(' / ')}`);
           }
-          if (Array.isArray(values.reference_tail5)) {
-            add(article, 'p', `本版本参考：${values.reference_tail5.join(' / ')}`, 'muted');
-            add(article, 'p', values.reference_status === 'runtime_values_unverified'
-              ? '参考值的运行时项尚未验证' : '参考值来自历史抓包，未做本次在线验证', 'muted');
+          if (Array.isArray(tail) && tail.some(x => x === null)) {
+            add(article, 'p', '部分字段需要运行时数据，当前保持待解析', 'muted');
           }
         } catch {
           add(article, 'p', '后五项尚未完整解析，可查看 JSON 状态', 'muted');

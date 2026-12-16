@@ -90,29 +90,7 @@ def version_core(value):
     return re.sub(r'\s*\([0-9]+\)\s*$', '', value)
 
 
-def version_reference(region, metadata, native, references):
-    matches = [p for p in references.get('profiles', []) if
-               (p.get('region'), p.get('package'), p.get('version'), str(p.get('version_code'))) ==
-               (region, metadata['package'], version_core(metadata['version']), metadata['version_code'])]
-    result = dict(native, tail5=None, live_server_verified=False)
-    if len(matches) != 1:
-        result['reference_status'] = 'no_matching_version_reference'
-        return result
-    p = matches[0]
-    values = p.get('tail5')
-    if not isinstance(values, list) or len(values) != 5 or any(type(v) is not int or not 0 <= v <= 65535 for v in values):
-        raise ValueError('Invalid version-bound NetVersion reference')
-    fixed = native.get('package_tail5', [None] * 5)
-    if any(v is not None and v != values[i] for i, v in enumerate(fixed)):
-        result['reference_status'] = 'reference_rejected_package_mismatch'
-        return result
-    result.update(reference_tail5=values, reference_status=p['verification'],
-                  reference_evidence=p['evidence'], sv_reference=p.get('sv'), cv_reference=p.get('cv'))
-    # Do not silently turn an unverified runtime reference into extracted protocol values.
-    return result
-
-
-def inspect_region(region, output, aapt, references, force=False):
+def inspect_region(region, output, aapt, force=False):
     url, catalog = source(region)
     destination = output / 'bese' / 'sky' / region
     old = load_json(destination / 'version.json', {})
@@ -127,10 +105,9 @@ def inspect_region(region, output, aapt, references, force=False):
             for n in archive.namelist() if n == 'AndroidManifest.xml' or n.startswith('classes') or
             n == 'lib/arm64-v8a/libBootloader.so' or
             re.fullmatch(r'assets/Data/Levels/[^/]+/Objects\.level\.bin', n)), separators=(',', ':')).encode())
-        config_fingerprint = sha256(json.dumps(references, sort_keys=True).encode())
         identity = dict(metadata, region=region, apk_bytes=remote.size,
                         package_entries_sha256=fingerprint,
-                        reference_config_sha256=config_fingerprint, inspector_revision=1,
+                        inspector_revision=1,
                         inspector_sha256=sha256(Path(__file__).read_bytes() +
                             (Path(__file__).parent / 'sky_package.py').read_bytes()),
                         download_url=url, **catalog)
@@ -170,7 +147,7 @@ def inspect_region(region, output, aapt, references, force=False):
         common = dict(region=region, package=metadata['package'], version=metadata['version'],
                       version_code=metadata['version_code'], generated_at=stamp,
                       package_entries_sha256=fingerprint)
-        netversion = dict(common, **version_reference(region, metadata, native, references))
+        netversion = dict(common, **native, tail5=None, live_server_verified=False)
         maps = dict(common, algorithm='TGCL-record-type-order-signed-FNV1a32-xorfold16',
                     patch_entries=patches, live_server_verified=False, maps=rows,
                     total=len(rows), resolved=sum(x['status'] == 'base_resource_hash' for x in rows))
@@ -256,11 +233,10 @@ def main():
     parser.add_argument('--region', choices=('all', 'cn', 'intl'), default='all')
     parser.add_argument('--force', action='store_true')
     args = parser.parse_args()
-    references = load_json(ROOT / 'config' / 'netversion-references.json', {'profiles': []})
     regions = ['cn', 'intl'] if args.region == 'all' else [args.region]
     results = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
-        futures = {pool.submit(inspect_region, region, args.output, args.aapt, references, args.force): region
+        futures = {pool.submit(inspect_region, region, args.output, args.aapt, args.force): region
                    for region in regions}
         for future in concurrent.futures.as_completed(futures):
             region = futures[future]

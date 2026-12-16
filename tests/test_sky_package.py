@@ -9,7 +9,6 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from sky_package import check_url, fnv, map_hash, RemoteAPK, inspect_archive
-from update_sky import version_reference
 
 
 class PackageTests(unittest.TestCase):
@@ -62,22 +61,6 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(rows[0]['status'], 'base_resource_hash')
         self.assertEqual(rows[0]['level_id'], 3526133726)
         self.assertEqual(native['status'], 'native_library_missing')
-
-    def test_reference_never_crosses_region_or_version(self):
-        profiles = json.loads((Path(__file__).resolve().parents[1] / 'config' /
-                               'netversion-references.json').read_text('utf-8'))
-        metadata = {'package': 'com.netease.sky', 'version': '0.17.0', 'version_code': '431999'}
-        native = {'package_tail5': [None, 23568, 0, 0, None], 'status': 'partial_package_extraction'}
-        good = version_reference('cn', metadata, native, profiles)
-        self.assertEqual(good['reference_tail5'], [22993, 23568, 0, 0, 25536])
-        self.assertIsNone(good['tail5'])
-        self.assertFalse(good['live_server_verified'])
-        self.assertNotIn('reference_tail5', version_reference('intl', metadata, native, profiles))
-        newer = dict(metadata, version_code='432000')
-        self.assertNotIn('reference_tail5', version_reference('cn', newer, native, profiles))
-        changed = dict(native, package_tail5=[None, 24000, 0, 0, None])
-        self.assertEqual(version_reference('cn', metadata, changed, profiles)['reference_status'],
-                         'reference_rejected_package_mismatch')
 
     def test_range_reader_cache_and_boundaries(self):
         payload = b'PK\x03\x04' + bytes(range(256)) * 10000

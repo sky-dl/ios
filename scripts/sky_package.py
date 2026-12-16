@@ -315,7 +315,7 @@ def native_netversion(data):
     """Recover the constructor constant/zero fields from string xrefs, not build offsets.
 
     Tail[0] folds a runtime manager hash and tail[4] reads a runtime u16.
-    They intentionally remain null unless independently version-bound evidence exists.
+    They intentionally remain null; this tool does not guess runtime values.
     """
     import capstone
     elf = Elf64(data)

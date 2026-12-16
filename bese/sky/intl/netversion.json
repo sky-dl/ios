@@ -24,16 +24,5 @@
   "first_field_formula": "fold16(runtime_manager_hash)",
   "last_field_formula": "runtime_protocol_u16",
   "tail5": null,
-  "live_server_verified": false,
-  "reference_tail5": [
-    39133,
-    23536,
-    0,
-    0,
-    25504
-  ],
-  "reference_status": "runtime_values_unverified",
-  "reference_evidence": "Local JoinProtocolDefaults.kt; package confirms fixed field 23536; remaining runtime values unverified",
-  "sv_reference": 442,
-  "cv_reference": 5127
+  "live_server_verified": false
 }
