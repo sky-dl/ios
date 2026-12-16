@@ -3,7 +3,7 @@
   "package": "com.netease.sky",
   "version": "0.17.0",
   "version_code": "431999",
-  "generated_at": "2026-12-16T15:15:10+00:00",
+  "generated_at": "2026-12-16T15:27:06+00:00",
   "package_entries_sha256": "f6f29ee04dbcf13f55a94bd390c3233e96160b914bfb3f8cfa2f1c65bf03ef57",
   "package_tail5": [
     null,
@@ -23,6 +23,26 @@
   "sha256": "dfca7934a7ece09db7be0d6bca3d8ae16c69111f1c4aa39ffdd1fb0fc309ca39",
   "first_field_formula": "fold16(runtime_manager_hash)",
   "last_field_formula": "runtime_protocol_u16",
-  "tail5": null,
-  "live_server_verified": false
+  "tail5": [
+    22993,
+    23568,
+    0,
+    0,
+    25536
+  ],
+  "live_server_verified": false,
+  "server_version": 443,
+  "client_version": 5131,
+  "tail5_sources": [
+    "source",
+    "package",
+    "package",
+    "package",
+    "source"
+  ],
+  "source_status": "source_version_matched",
+  "source_package_version": "0.17.0.431999",
+  "source_note": "网易 0.17.0/431999 包内 SV/CV 443/5131 未变；NetVersion 尾 live JoinGame 进图成功佐证（2026-12-12）",
+  "protocol_source": "source-protocol/JoinProtocolDefaults.kt",
+  "protocol_source_sha256": "329317a11893565a02981012c7ebed23efa358e2ec95a0fc346c72905fa4badb"
 }
