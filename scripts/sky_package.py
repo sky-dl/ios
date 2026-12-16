@@ -212,7 +212,10 @@ def decode_ntcfgss(data):
         return data, {'decoder': 'plain_dex', 'decoded_sha256': sha256(data)}
     if len(data) < 112:
         raise ValueError('NTCFGSS container is too short')
-    base = data[0] ^ ord('d')
+    keys = {cipher ^ plain for cipher, plain in zip(data[:4], b'dex\n') if cipher != plain}
+    if len(keys) != 1:
+        raise ValueError('NTCFGSS magic does not yield one consistent encoding key')
+    base = keys.pop()
     prefix = bytearray()
     for block in range(min(64, (len(data) + 1023) // 1024)):
         key = (base + 2 * block) & 255

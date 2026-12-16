@@ -76,7 +76,7 @@ class PackageTests(unittest.TestCase):
         raw[12:32] = hashlib.sha1(raw[32:]).digest()
         struct.pack_into('<I', raw, 8, zlib.adler32(raw[12:]) & 0xFFFFFFFF)
         raw = bytes(raw)
-        for base, blocks in [(0x21, 1), (0x8B, 3), (0x42, 5)]:
+        for base, blocks in [(0x21, 1), (0x8B, 3), (0x42, 5), (ord('d'), 4), (ord('\n'), 2)]:
             encoded = bytearray(raw)
             for block in range(blocks):
                 key = (base + 2 * block) & 255
