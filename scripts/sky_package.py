@@ -381,7 +381,7 @@ def native_netversion(data):
                 last_field_formula='runtime_protocol_u16')
 
 
-def inspect_archive(archive):
+def inspect_archive(archive, require_build=True):
     names = archive.namelist()
     build = None
     for name in sorted(n for n in names if re.fullmatch(r'classes(?:[0-9]+)?\.dex', n)):
@@ -391,7 +391,7 @@ def inspect_archive(archive):
             if build:
                 raise ValueError('Multiple APK DEX files define Sky BuildConfig')
             build = dict(values, dex=name, dex_sha256=sha256(data))
-    if build is None:
+    if build is None and require_build:
         raise ValueError('com.tgc.sky.BuildConfig was not found')
     rows = []
     patches = sorted(n for n in names if re.search(r'patchlevels?', n, re.I))

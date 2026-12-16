@@ -12,6 +12,8 @@
 
 BuildConfig key 指安装包内公开编译的 `SKY_BUILD_ACCESS_KEY`，不是 GitHub、Tailscale 或玩家会话密钥。
 
+网易当前包只有壳 DEX，没有可读取的 TGC BuildConfig。国服版本从清单读取，地图和原生库继续独立提取；其 `build-config.json` 明确输出 `build_config_not_exposed` 和 null key，不借用国际服 key。国际服必须成功读取并交叉验证 BuildConfig 才发布新版本。
+
 ## 地图哈希
 
 对每张 `assets/Data/Levels/<scene>/Objects.level.bin` 校验 TGCL 头及记录数，按记录类型顺序使用原生 signed-char FNV-1a32，再异或折叠到 16 位。地图长码另以精确英文名的普通 FNV-1a32 计算。每行带源文件 SHA256，输出分别绑定服务器、包名和版本。

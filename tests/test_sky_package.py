@@ -1,12 +1,14 @@
 import json
+import io
 import struct
 import sys
 import unittest
+import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from sky_package import check_url, fnv, map_hash, RemoteAPK
+from sky_package import check_url, fnv, map_hash, RemoteAPK, inspect_archive
 from update_sky import version_reference
 
 
@@ -46,6 +48,20 @@ class PackageTests(unittest.TestCase):
                 check_url(value)
         self.assertEqual(check_url('https://appdl-1-drcn.dbankcdn.com/a.apk'),
                          'https://appdl-1-drcn.dbankcdn.com/a.apk')
+
+    def test_netease_maps_do_not_require_tgc_dex_class(self):
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, 'w') as archive:
+            archive.writestr('assets/Data/Levels/CandleSpace/Objects.level.bin', self.fixture())
+        buffer.seek(0)
+        with zipfile.ZipFile(buffer) as archive:
+            with self.assertRaises(ValueError):
+                inspect_archive(archive)
+            build, rows, patches, native = inspect_archive(archive, require_build=False)
+        self.assertIsNone(build)
+        self.assertEqual(rows[0]['status'], 'base_resource_hash')
+        self.assertEqual(rows[0]['level_id'], 3526133726)
+        self.assertEqual(native['status'], 'native_library_missing')
 
     def test_reference_never_crosses_region_or_version(self):
         profiles = json.loads((Path(__file__).resolve().parents[1] / 'config' /

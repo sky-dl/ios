@@ -131,28 +131,41 @@ def inspect_region(region, output, aapt, references, force=False):
         identity = dict(metadata, region=region, apk_bytes=remote.size,
                         package_entries_sha256=fingerprint,
                         reference_config_sha256=config_fingerprint, inspector_revision=1,
+                        inspector_sha256=sha256(Path(__file__).read_bytes() +
+                            (Path(__file__).parent / 'sky_package.py').read_bytes()),
                         download_url=url, **catalog)
         matching = all(old.get(k) == v for k, v in identity.items() if k != 'download_url')
         complete = all((destination / n).exists() for n in
                        ('version.json', 'build-config.json', 'map-hashes.json', 'map-hashes.csv', 'netversion.json'))
         if matching and complete and not force:
+            if old.get('download_url') != url:
+                write_json(destination / 'version.json', dict(old, download_url=url))
             print(region, 'unchanged', metadata['version'], metadata['version_code'], flush=True)
             return dict(region=region, status='unchanged', checked_at=now(),
                         version=metadata['version'], version_code=metadata['version_code'],
                         package=metadata['package'], download_url=url, bytes_fetched=remote.fetched)
         print(region, 'extracting', metadata['version'], metadata['version_code'], flush=True)
-        build, rows, patches, native = inspect_archive(archive)
-        if (str(build['VERSION_CODE']) != metadata['version_code'] or
-                version_core(build['VERSION_NAME']) != version_core(metadata['version']) or
-                version_core(build['SKY_VERSION']) != version_core(metadata['version'])):
-            raise ValueError('Manifest and BuildConfig versions disagree')
-        allowed_app_ids = {metadata['package']}
-        if region == 'intl':
-            allowed_app_ids.add('com.tgc.sky.android')
-        if build['APPLICATION_ID'] not in allowed_app_ids:
-            raise ValueError('BuildConfig application ID does not match this region')
-        if not re.fullmatch(r'[0-9]+-[a-fA-F0-9]{64}', build['SKY_BUILD_ACCESS_KEY']):
-            raise ValueError('Unrecognized compiled Sky build-access-key format')
+        build, rows, patches, native = inspect_archive(archive, require_build=region == 'intl')
+        if build is not None:
+            if (str(build['VERSION_CODE']) != metadata['version_code'] or
+                    version_core(build['VERSION_NAME']) != version_core(metadata['version']) or
+                    version_core(build['SKY_VERSION']) != version_core(metadata['version'])):
+                raise ValueError('Manifest and BuildConfig versions disagree')
+            allowed_app_ids = {metadata['package']}
+            if region == 'intl':
+                allowed_app_ids.add('com.tgc.sky.android')
+            if build['APPLICATION_ID'] not in allowed_app_ids:
+                raise ValueError('BuildConfig application ID does not match this region')
+            if not re.fullmatch(r'[0-9]+-[a-fA-F0-9]{64}', build['SKY_BUILD_ACCESS_KEY']):
+                raise ValueError('Unrecognized compiled Sky build-access-key format')
+            build.update(status='extracted', source='com.tgc.sky.BuildConfig static DEX fields')
+        else:
+            # The official NetEase APK currently contains a small shell DEX without
+            # this TGC class. Map/native extraction must not depend on that class.
+            build = {'status': 'build_config_not_exposed', 'source': 'AndroidManifest.xml',
+                     'APPLICATION_ID': metadata['package'], 'VERSION_NAME': metadata['version'],
+                     'VERSION_CODE': int(metadata['version_code']), 'SKY_BUILD_ACCESS_KEY': None,
+                     'note': 'No readable TGC BuildConfig in this NetEase APK; no key is inferred or copied from another server.'}
         stamp = now()
         common = dict(region=region, package=metadata['package'], version=metadata['version'],
                       version_code=metadata['version_code'], generated_at=stamp,
