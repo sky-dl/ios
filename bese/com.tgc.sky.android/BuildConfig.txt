@@ -1,0 +1,10 @@
+com.tgc.sky.BuildConfig
+APPLICATION_ID = "com.tgc.sky.android.huawei"
+PLATFORM = "huawei"
+SKY_BRANCH_NAME = "Live"
+SKY_BUILD_ACCESS_KEY = "1743442606-7a6154af279520999c2bc0875354e5eadec8dfcd6b0abb9a7621ee15c5c20cf1"
+SKY_SERVER_HOSTNAME = "live.radiance.thatgamecompany.com"
+SKY_STAGE_NAME = "Live"
+SKY_VERSION = "0.35.6"
+VERSION_CODE = 433304
+VERSION_NAME = "0.35.6 (433304)"

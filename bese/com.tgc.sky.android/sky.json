@@ -1,0 +1,9 @@
+{
+  "class": "com.tgc.sky.BuildConfig",
+  "dex": "classes3.dex",
+  "SKY_BUILD_ACCESS_KEY": "1743442606-7a6154af279520999c2bc0875354e5eadec8dfcd6b0abb9a7621ee15c5c20cf1",
+  "package": "com.tgc.sky.android.huawei",
+  "version": "0.35.6 (433304)",
+  "version_code": "433304",
+  "source": "../sky/intl/build-config.json"
+}

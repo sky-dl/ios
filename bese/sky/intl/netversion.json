@@ -1,0 +1,39 @@
+{
+  "region": "intl",
+  "package": "com.tgc.sky.android.huawei",
+  "version": "0.35.6 (433304)",
+  "version_code": "433304",
+  "generated_at": "2026-12-16T14:31:12+00:00",
+  "package_entries_sha256": "5a2e68a27d05750f1e27556e09ace36c6c92efa51f219bd0f56c921e914a95be",
+  "package_tail5": [
+    null,
+    23536,
+    0,
+    0,
+    null
+  ],
+  "xref_vma": "0x1ad5fd4",
+  "constant_vma": "0x1ad5f10",
+  "constructor_vma": "0x1aeb964",
+  "status": "partial_package_extraction",
+  "runtime_fields": [
+    0,
+    4
+  ],
+  "sha256": "80f506c290fba77d6143c80820bf351c48aa494b2a14b31d72c7360ce723ee50",
+  "first_field_formula": "fold16(runtime_manager_hash)",
+  "last_field_formula": "runtime_protocol_u16",
+  "tail5": null,
+  "live_server_verified": false,
+  "reference_tail5": [
+    39133,
+    23536,
+    0,
+    0,
+    25504
+  ],
+  "reference_status": "runtime_values_unverified",
+  "reference_evidence": "Local JoinProtocolDefaults.kt; package confirms fixed field 23536; remaining runtime values unverified",
+  "sv_reference": 442,
+  "cv_reference": 5127
+}

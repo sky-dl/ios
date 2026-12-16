@@ -1,0 +1,60 @@
+{
+  "regions": {
+    "cn": {
+      "region": "cn",
+      "status": "failed",
+      "checked_at": "2026-12-16T14:29:56+00:00",
+      "error_type": "ValueError",
+      "error": "com.tgc.sky.BuildConfig was not found",
+      "current": null,
+      "files": {
+        "version": "cn/version.json",
+        "build-config": "cn/build-config.json",
+        "map-hashes": "cn/map-hashes.json",
+        "netversion": "cn/netversion.json"
+      }
+    },
+    "intl": {
+      "region": "intl",
+      "status": "updated",
+      "checked_at": "2026-12-16T14:31:12+00:00",
+      "package": "com.tgc.sky.android.huawei",
+      "version": "0.35.6 (433304)",
+      "version_code": "433304",
+      "maps": 117,
+      "resolved": 117,
+      "netversion_status": "partial_package_extraction",
+      "download_url": "https://appdlc-dra.hispace.dbankcloud.com/dl/appdl/application/apk/21/216bdc56b259421294017d4f5fcd2b41/com.tgc.sky.android.huawei.2611260218.apk?maple=0&trackId=0&distOpEntity=HKS",
+      "bytes_fetched": 234614866,
+      "current": {
+        "package": "com.tgc.sky.android.huawei",
+        "version": "0.35.6 (433304)",
+        "version_code": "433304",
+        "manifest_sha256": "bed4f9e1245b041ce496facfee93e40ab17767547b38984ab34099d8fa66ad38",
+        "region": "intl",
+        "apk_bytes": 2162946126,
+        "package_entries_sha256": "5a2e68a27d05750f1e27556e09ace36c6c92efa51f219bd0f56c921e914a95be",
+        "reference_config_sha256": "39097fb2e502740fe2e768c126d6b1e8af5a4daa8f0da70aaca68a8b4a675ae4",
+        "inspector_revision": 1,
+        "download_url": "https://appdlc-dra.hispace.dbankcloud.com/dl/appdl/application/apk/21/216bdc56b259421294017d4f5fcd2b41/com.tgc.sky.android.huawei.2611260218.apk?maple=0&trackId=0&distOpEntity=HKS",
+        "catalog_version": "0.35.6 (433304)",
+        "catalog_version_code": "433304",
+        "catalog_apk_sha256": "d1400e6ce92ec775e83c3a0a3db7954baad202891f0a7cb3c2bdceac3d2096b1",
+        "generated_at": "2026-12-16T14:31:12+00:00",
+        "bytes_fetched": 234614866
+      },
+      "files": {
+        "version": "intl/version.json",
+        "build-config": "intl/build-config.json",
+        "map-hashes": "intl/map-hashes.json",
+        "netversion": "intl/netversion.json"
+      }
+    }
+  },
+  "schema_version": 1,
+  "checked_at": "2026-12-16T14:31:18+00:00",
+  "downloads": {
+    "status": "ok",
+    "checked_at": "2026-12-16T14:31:18+00:00"
+  }
+}
