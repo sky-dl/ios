@@ -3,7 +3,7 @@
   "package": "com.netease.sky",
   "version": "0.17.0",
   "version_code": "431999",
-  "generated_at": "2026-12-16T15:01:41+00:00",
+  "generated_at": "2026-12-16T15:06:41+00:00",
   "package_entries_sha256": "33842752fd6ef57801b4296093b538cb1a00ff2f97654aa7ccba555e7fb50624",
   "status": "build_config_not_exposed",
   "source": "AndroidManifest.xml",
