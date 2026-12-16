@@ -51,10 +51,11 @@
           if (values.package !== version.package || values.version_code !== version.version_code) {
             throw new Error('Version mismatch');
           }
-          const tail = values.package_tail5;
+          const tail = values.tail5 || values.package_tail5;
           if (Array.isArray(tail) && tail.length === 5) {
-            add(article, 'p', `包内五项：${tail.map(x => x === null ? '待解析' : x).join(' / ')}`);
+            add(article, 'p', `后五项：${tail.map(x => x === null ? '待解析' : x).join(' / ')}`);
           }
+          if (values.source_note) add(article, 'p', values.source_note, 'muted');
           if (Array.isArray(tail) && tail.some(x => x === null)) {
             add(article, 'p', '部分字段需要运行时数据，当前保持待解析', 'muted');
           }

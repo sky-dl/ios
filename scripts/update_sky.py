@@ -90,6 +90,40 @@ def version_core(value):
     return re.sub(r'\s*\([0-9]+\)\s*$', '', value)
 
 
+def complete_protocol(region, metadata, native, source_text):
+    """Read the actual Kotlin source; never copy values between package versions."""
+    name = 'CN_FALLBACK' if region == 'cn' else 'INTL_FALLBACK'
+    match = re.search(r'private\s+val\s+' + name +
+                      r'\s*=\s*StaticProtocolFallback\((.*?)\n\s{4}\)', source_text, re.S)
+    result = dict(native, tail5=None, live_server_verified=False)
+    if not match:
+        return dict(result, source_status='source_protocol_not_found')
+    body = match[1]
+    def field(pattern):
+        value = re.search(pattern, body)
+        if not value:
+            raise ValueError('Incomplete protocol source field in ' + name)
+        return value[1]
+    package_version = field(r'packageVersion\s*=\s*"([^"]+)"')
+    if package_version != version_core(metadata['version']) + '.' + metadata['version_code']:
+        return dict(result, source_status='source_package_version_mismatch')
+    sv = int(field(r'serverVersion\s*=\s*([0-9]+)'))
+    cv = int(field(r'clientVersion\s*=\s*([0-9]+)'))
+    tail = [int(x.strip()) for x in field(r'netVersionTail\s*=\s*intArrayOf\(([^)]+)\)').split(',')]
+    if len(tail) != 5 or any(not 0 <= x <= 65535 for x in tail) or not (1 <= sv <= 65535 and 1 <= cv <= 65535):
+        raise ValueError('Invalid source protocol values')
+    extracted = native['package_tail5']
+    if any(v is not None and v != tail[i] for i, v in enumerate(extracted)):
+        return dict(result, source_status='source_conflicts_with_package')
+    note = field(r'sourceNote\s*=\s*"([^"\n]+)"')
+    return dict(result, server_version=sv, client_version=cv,
+                tail5=[value if value is not None else tail[i] for i, value in enumerate(extracted)],
+                tail5_sources=['package' if value is not None else 'source' for value in extracted],
+                source_status='source_version_matched', source_package_version=package_version,
+                source_note=note, protocol_source='source-protocol/JoinProtocolDefaults.kt',
+                protocol_source_sha256=sha256(source_text.encode('utf-8')))
+
+
 def inspect_region(region, output, aapt, force=False):
     url, catalog = source(region)
     destination = output / 'bese' / 'sky' / region
@@ -106,15 +140,17 @@ def inspect_region(region, output, aapt, force=False):
             n == 'lib/arm64-v8a/libBootloader.so' or
             re.search(r'(?:^|/)_ntcfgss[0-9]*\.dat$', n, re.I) or
             re.fullmatch(r'assets/Data/Levels/[^/]+/Objects\.level\.bin', n)), separators=(',', ':')).encode())
+        protocol_text = (ROOT / 'source-protocol' / 'JoinProtocolDefaults.kt').read_text('utf-8-sig')
         identity = dict(metadata, region=region, apk_bytes=remote.size,
                         package_entries_sha256=fingerprint,
+                        protocol_source_sha256=sha256(protocol_text.encode('utf-8')),
                         inspector_revision=1,
                         inspector_sha256=sha256(Path(__file__).read_bytes() +
                             (Path(__file__).parent / 'sky_package.py').read_bytes()),
                         download_url=url, **catalog)
         matching = all(old.get(k) == v for k, v in identity.items() if k != 'download_url')
         complete = all((destination / n).exists() for n in
-                       ('version.json', 'build-config.json', 'map-hashes.json', 'map-hashes.csv', 'netversion.json', 'ntcfgss.json'))
+                       ('version.json', 'build-config.json', 'map-hashes.json', 'map-hashes.csv', 'netversion.json', 'ntcfgss.json', 'client-parameters.json'))
         if matching and complete and not force:
             if old.get('download_url') != url:
                 write_json(destination / 'version.json', dict(old, download_url=url))
@@ -141,18 +177,22 @@ def inspect_region(region, output, aapt, force=False):
         common = dict(region=region, package=metadata['package'], version=metadata['version'],
                       version_code=metadata['version_code'], generated_at=stamp,
                       package_entries_sha256=fingerprint)
-        netversion = dict(common, **native, tail5=None, live_server_verified=False)
+        netversion = dict(common, **complete_protocol(region, metadata, native, protocol_text))
         maps = dict(common, algorithm='TGCL-record-type-order-signed-FNV1a32-xorfold16',
                     patch_entries=patches, live_server_verified=False, maps=rows,
                     total=len(rows), resolved=sum(x['status'] == 'base_resource_hash' for x in rows))
         # Complete every read/validation before replacing any previous region outputs.
         with tempfile.TemporaryDirectory(prefix='sky-output-') as tmp:
             stage = Path(tmp)
-            write_json(stage / 'version.json', dict(identity, generated_at=stamp, bytes_fetched=remote.fetched))
-            write_json(stage / 'build-config.json', dict(common, **build))
+            version_output = dict(identity, generated_at=stamp, bytes_fetched=remote.fetched)
+            build_output = dict(common, **build)
+            write_json(stage / 'version.json', version_output)
+            write_json(stage / 'build-config.json', build_output)
             write_json(stage / 'map-hashes.json', maps)
             write_json(stage / 'netversion.json', netversion)
             write_json(stage / 'ntcfgss.json', dict(common, **ntcfgss))
+            write_json(stage / 'client-parameters.json', dict(schema_version=1,
+                version=version_output, build_config=build_output, map_hashes=maps, netversion=netversion))
             with (stage / 'map-hashes.csv').open('w', encoding='utf-8', newline='') as stream:
                 writer = csv.DictWriter(stream, fieldnames=['scene', 'level_id', 'short_hash',
                     'base_short_hash', 'status', 'source_sha256'], extrasaction='ignore')
@@ -260,7 +300,7 @@ def main():
         saved = load_json(args.output / 'bese' / 'sky' / region / 'version.json')
         previous.setdefault('regions', {})[region] = dict(result, current=saved,
             files={name: region + '/' + name + '.json' for name in
-                   ('version', 'build-config', 'map-hashes', 'netversion', 'ntcfgss')})
+                   ('version', 'build-config', 'map-hashes', 'netversion', 'ntcfgss', 'client-parameters')})
     if 'downloads' in results:
         previous['downloads'] = results['downloads']
     write_json(index, previous)

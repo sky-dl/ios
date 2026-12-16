@@ -11,9 +11,23 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from sky_package import check_url, fnv, map_hash, RemoteAPK, inspect_archive, decode_ntcfgss, ntcfgss_entries
+from update_sky import complete_protocol
 
 
 class PackageTests(unittest.TestCase):
+    def test_source_protocol_requires_exact_version_and_package_agreement(self):
+        source = (Path(__file__).resolve().parents[1] / 'source-protocol' / 'JoinProtocolDefaults.kt').read_text('utf-8-sig')
+        metadata = {'version': '0.17.0', 'version_code': '431999'}
+        native = {'package_tail5': [None, 23568, 0, 0, None]}
+        value = complete_protocol('cn', metadata, native, source)
+        self.assertEqual(value['source_status'], 'source_version_matched')
+        self.assertEqual(value['tail5_sources'], ['source', 'package', 'package', 'package', 'source'])
+        self.assertEqual(len(value['tail5']), 5)
+        self.assertIsNone(complete_protocol('intl', metadata, native, source)['tail5'])
+        self.assertIsNone(complete_protocol('cn', dict(metadata, version_code='999999'), native, source)['tail5'])
+        self.assertEqual(complete_protocol('cn', metadata, {'package_tail5':[None,1,0,0,None]}, source)['source_status'],
+                         'source_conflicts_with_package')
+
     def test_exact_scene_long_code(self):
         self.assertEqual(fnv([b'CandleSpace']), 3526133726)
         self.assertEqual(fnv([b'MainStreet']), 1509719447)

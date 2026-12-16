@@ -23,6 +23,8 @@ on:
       - 'requirements.txt'
       - 'tests/**'
       - 'dl/**'
+      - 'versions/**'
+      - 'source-protocol/**'
 
 concurrency:
   group: sky-package-site

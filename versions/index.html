@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>光遇版本与地图哈希</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1424;color:#edf6ff;font:15px/1.7 system-ui,sans-serif}main{max-width:1080px;margin:32px auto;padding:0 20px}header,.toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header{justify-content:space-between}h1{font-size:25px}a{color:#8ed3ff}button,input{font:inherit;border:1px solid #415673;border-radius:10px;padding:9px 16px;background:#15263e;color:inherit}button{cursor:pointer}button[aria-pressed=true]{background:#2469a0}button:disabled{opacity:.5}section{margin:20px 0;padding:20px;background:#111e31;border:1px solid #334661;border-radius:16px}p{margin:8px 0}.muted{color:#a7bad1}.key{overflow-wrap:anywhere;font-family:ui-monospace,monospace}.table-wrap{overflow:auto;max-height:62vh;border:1px solid #334661;border-radius:10px}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{padding:9px 12px;border-bottom:1px solid #283951;text-align:left}th{position:sticky;top:0;background:#1a2e48}input{flex:1;min-width:180px}.toolbar{margin-bottom:14px}#links a{margin-right:16px}#status{min-height:26px}code{color:#b9e3ff}small{color:#a7bad1}
+</style>
+<main>
+<header><h1>版本、key 与地图哈希</h1><a href="../dl/">安装包下载</a></header>
+<div class="toolbar"><button data-region="cn" aria-pressed="true">国服 · 网易</button><button data-region="intl" aria-pressed="false">国际服 · 华为</button><button id="refresh">刷新</button></div>
+<p id="status" class="muted" aria-live="polite">正在读取…</p>
+<section><p id="version"></p><p id="package" class="muted"></p><p>Build access key</p><p id="key" class="key"></p><button id="copy-key" disabled>复制 key</button><p id="protocol"></p><p id="provenance" class="muted"></p><p id="links"></p></section>
+<section><div class="toolbar"><strong id="count">地图</strong><input id="search" type="search" aria-label="搜索地图、地图码、哈希" placeholder="搜索地图、地图码、哈希"></div><div class="table-wrap"><table><thead><tr><th>地图</th><th>地图长码</th><th>短哈希</th><th>状态</th></tr></thead><tbody id="maps"></tbody></table></div></section>
+</main>
+<script src="page.js"></script>
+</html>
