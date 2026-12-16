@@ -3,13 +3,23 @@
   "package": "com.netease.sky",
   "version": "0.17.0",
   "version_code": "431999",
-  "generated_at": "2026-12-16T15:06:41+00:00",
-  "package_entries_sha256": "33842752fd6ef57801b4296093b538cb1a00ff2f97654aa7ccba555e7fb50624",
-  "status": "build_config_not_exposed",
-  "source": "AndroidManifest.xml",
-  "APPLICATION_ID": "com.netease.sky",
-  "VERSION_NAME": "0.17.0",
+  "generated_at": "2026-12-16T15:15:10+00:00",
+  "package_entries_sha256": "f6f29ee04dbcf13f55a94bd390c3233e96160b914bfb3f8cfa2f1c65bf03ef57",
+  "APPLICATION_ID": "com.tgc.sky.android",
+  "SKY_BUILD_ACCESS_KEY": "1743442606-5ea5c991fb897ec0e2aaf5b49ceb652d83e6360282d7c50b71f71afb61b0aa81",
+  "SKY_VERSION": "0.17.0",
   "VERSION_CODE": 431999,
-  "SKY_BUILD_ACCESS_KEY": null,
-  "note": "No readable TGC BuildConfig in this NetEase APK; no key is inferred or copied from another server."
+  "VERSION_NAME": "0.17.0",
+  "SKY_BRANCH_NAME": "Live",
+  "SKY_STAGE_NAME": "Live",
+  "SKY_SERVER_HOSTNAME": "live.radiance.thatgamecompany.com",
+  "PLATFORM": "android",
+  "dex": "assets/_ntcfgss3.dat",
+  "dex_sha256": "8ae2b9279f0f17310aa3950f7013815da8404bf03028e7685384852338e0a9f9",
+  "encoded_source_sha256": "4e25a58c8dd3e47ad7bd13612d75ed87da402d84f25d7f680bafbe9fe02ffed0",
+  "source_entries": [
+    "assets/_ntcfgss3.dat"
+  ],
+  "status": "extracted",
+  "source": "com.tgc.sky.BuildConfig static DEX fields"
 }

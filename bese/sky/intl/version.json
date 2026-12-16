@@ -7,11 +7,11 @@
   "apk_bytes": 2162946126,
   "package_entries_sha256": "5a2e68a27d05750f1e27556e09ace36c6c92efa51f219bd0f56c921e914a95be",
   "inspector_revision": 1,
-  "inspector_sha256": "ed349cd3e6c9efe7b10b72a1e5a866cb4151e6f090f781cf338a892423bc3452",
+  "inspector_sha256": "ac6259ed1612954572c725a227ef566687d4358b9bd2d8a3c75d3fdb9be859a1",
   "download_url": "https://appdlc-dra.hispace.dbankcloud.com/dl/appdl/application/apk/21/216bdc56b259421294017d4f5fcd2b41/com.tgc.sky.android.huawei.2611260218.apk?maple=0&trackId=0&distOpEntity=HKS",
   "catalog_version": "0.35.6 (433304)",
   "catalog_version_code": "433304",
   "catalog_apk_sha256": "d1400e6ce92ec775e83c3a0a3db7954baad202891f0a7cb3c2bdceac3d2096b1",
-  "generated_at": "2026-12-16T15:07:10+00:00",
+  "generated_at": "2026-12-16T15:15:02+00:00",
   "bytes_fetched": 234614866
 }
