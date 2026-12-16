@@ -1,6 +1,7 @@
 import json
 import io
 import hashlib
+import re
 import struct
 import sys
 import unittest
@@ -17,15 +18,20 @@ from update_sky import complete_protocol
 class PackageTests(unittest.TestCase):
     def test_source_protocol_requires_exact_version_and_package_agreement(self):
         source = (Path(__file__).resolve().parents[1] / 'source-protocol' / 'JoinProtocolDefaults.kt').read_text('utf-8-sig')
-        metadata = {'version': '0.17.0', 'version_code': '431999'}
-        native = {'package_tail5': [None, 23568, 0, 0, None]}
+        body = re.search(r'private\s+val\s+CN_FALLBACK\s*=\s*StaticProtocolFallback\((.*?)\n\s{4}\)', source, re.S)[1]
+        full = re.search(r'packageVersion\s*=\s*"([^"]+)"', body)[1]
+        version, code = full.rsplit('.', 1)
+        source_tail = [int(x.strip()) for x in re.search(r'netVersionTail\s*=\s*intArrayOf\(([^)]+)\)', body)[1].split(',')]
+        metadata = {'version': version, 'version_code': code}
+        native = {'package_tail5': [None, *source_tail[1:4], None]}
         value = complete_protocol('cn', metadata, native, source)
         self.assertEqual(value['source_status'], 'source_version_matched')
         self.assertEqual(value['tail5_sources'], ['source', 'package', 'package', 'package', 'source'])
         self.assertEqual(len(value['tail5']), 5)
         self.assertIsNone(complete_protocol('intl', metadata, native, source)['tail5'])
         self.assertIsNone(complete_protocol('cn', dict(metadata, version_code='999999'), native, source)['tail5'])
-        self.assertEqual(complete_protocol('cn', metadata, {'package_tail5':[None,1,0,0,None]}, source)['source_status'],
+        wrong = list(native['package_tail5']); wrong[1] = (source_tail[1] + 1) % 65536
+        self.assertEqual(complete_protocol('cn', metadata, {'package_tail5':wrong}, source)['source_status'],
                          'source_conflicts_with_package')
 
     def test_exact_scene_long_code(self):
