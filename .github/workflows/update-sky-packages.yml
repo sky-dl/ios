@@ -1,0 +1,105 @@
+name: Update Sky versions, build keys and map hashes
+
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+    inputs:
+      region:
+        description: Server to inspect
+        type: choice
+        default: all
+        options: [all, cn, intl]
+      force:
+        description: Re-extract unchanged packages
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/update-sky-packages.yml'
+      - 'scripts/**'
+      - 'config/**'
+      - 'requirements.txt'
+      - 'tests/**'
+      - 'dl/**'
+
+concurrency:
+  group: sky-package-site
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  update-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install inspection tools
+        run: |
+          python -m pip install -r requirements.txt
+          AAPT="$(find "$ANDROID_HOME/build-tools" -mindepth 2 -maxdepth 2 -type f -name aapt | sort -V | tail -n 1)"
+          test -x "$AAPT"
+          echo "AAPT=$AAPT" >> "$GITHUB_ENV"
+      - name: Check parsers and version isolation
+        run: python -m unittest discover -s tests -v
+      - name: Inspect official packages
+        id: inspect
+        continue-on-error: true
+        env:
+          REGION: ${{ inputs.region || 'all' }}
+          FORCE: ${{ inputs.force || false }}
+        run: |
+          args=(--aapt "$AAPT" --region "$REGION")
+          if [[ "$FORCE" == true ]]; then args+=(--force); fi
+          python scripts/update_sky.py "${args[@]}"
+      - name: Save updated public metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- bese/sky bese/com.tgc.sky.android
+          if ! git diff --cached --quiet; then
+            git commit -m 'Update version-bound Sky package metadata'
+            auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+            git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push origin HEAD:main
+          fi
+      - name: Assemble Pages site
+        run: |
+          mkdir -p _site
+          git ls-files -z | python -c '
+          import sys,shutil,pathlib
+          for n in sys.stdin.buffer.read().decode().split("\0"):
+              if not n or n.startswith((".github/", "scripts/", "config/", "tests/")) or n in ("requirements.txt", "PACKAGE-UPDATES.md"): continue
+              p=pathlib.Path(n); dst=pathlib.Path("_site")/p
+              if p.is_file(): dst.parent.mkdir(parents=True,exist_ok=True); shutil.copyfile(p,dst)
+          '
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Publish download site
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Report upstream inspection failures
+        if: steps.inspect.outcome == 'failure'
+        run: |
+          echo 'An upstream inspection failed; the site exposes its status and retained last-good region data.'
+          exit 1

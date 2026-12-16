@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "profiles": [
+    {
+      "region": "cn",
+      "package": "com.netease.sky",
+      "version": "0.17.0",
+      "version_code": "431999",
+      "sv": 443,
+      "cv": 5131,
+      "tail5": [22993, 23568, 0, 0, 25536],
+      "evidence": "Local JoinProtocolDefaults.kt; CN JoinGame evidence dated 2026-12-12",
+      "verification": "previous_capture_reference"
+    },
+    {
+      "region": "intl",
+      "package": "com.tgc.sky.android.huawei",
+      "version": "0.35.6",
+      "version_code": "433304",
+      "sv": 442,
+      "cv": 5127,
+      "tail5": [39133, 23536, 0, 0, 25504],
+      "evidence": "Local JoinProtocolDefaults.kt; package confirms fixed field 23536; remaining runtime values unverified",
+      "verification": "runtime_values_unverified"
+    }
+  ]
+}
