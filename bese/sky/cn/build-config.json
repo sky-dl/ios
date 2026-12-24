@@ -3,7 +3,7 @@
   "package": "com.netease.sky",
   "version": "0.17.0",
   "version_code": "431999",
-  "generated_at": "2026-12-16T15:27:06+00:00",
+  "generated_at": "2026-12-24T22:34:09+00:00",
   "package_entries_sha256": "f6f29ee04dbcf13f55a94bd390c3233e96160b914bfb3f8cfa2f1c65bf03ef57",
   "APPLICATION_ID": "com.tgc.sky.android",
   "SKY_BUILD_ACCESS_KEY": "1743442606-5ea5c991fb897ec0e2aaf5b49ceb652d83e6360282d7c50b71f71afb61b0aa81",
@@ -16,10 +16,9 @@
   "PLATFORM": "android",
   "dex": "assets/_ntcfgss3.dat",
   "dex_sha256": "8ae2b9279f0f17310aa3950f7013815da8404bf03028e7685384852338e0a9f9",
-  "encoded_source_sha256": "4e25a58c8dd3e47ad7bd13612d75ed87da402d84f25d7f680bafbe9fe02ffed0",
   "source_entries": [
     "assets/_ntcfgss3.dat"
   ],
-  "status": "extracted",
-  "source": "com.tgc.sky.BuildConfig static DEX fields"
+  "status": "retained_same_package",
+  "source": "previous identical package fingerprint"
 }

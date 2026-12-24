@@ -3,7 +3,7 @@
   "package": "com.tgc.sky.android.huawei",
   "version": "0.35.6 (433304)",
   "version_code": "433304",
-  "generated_at": "2026-12-16T15:26:51+00:00",
+  "generated_at": "2026-12-24T22:35:38+00:00",
   "package_entries_sha256": "5a2e68a27d05750f1e27556e09ace36c6c92efa51f219bd0f56c921e914a95be",
   "package_tail5": [
     null,
@@ -23,26 +23,58 @@
   "sha256": "80f506c290fba77d6143c80820bf351c48aa494b2a14b31d72c7360ce723ee50",
   "first_field_formula": "fold16(runtime_manager_hash)",
   "last_field_formula": "runtime_protocol_u16",
+  "server_version": 443,
+  "client_version": 5131,
+  "protocol_status": "package_sv_cv_extracted",
+  "protocol_evidence": {
+    "server_version": [
+      {
+        "value": 443,
+        "xref_vma": "0x1ad44d0",
+        "constant_vma": "0x5df890",
+        "load_vma": "0x1ad44e4"
+      }
+    ],
+    "client_version": [
+      {
+        "value": 5131,
+        "xref_vma": "0x1ad4500",
+        "constant_vma": "0x5df892",
+        "load_vma": "0x1ad4514"
+      }
+    ]
+  },
+  "native_sha256": "80f506c290fba77d6143c80820bf351c48aa494b2a14b31d72c7360ce723ee50",
   "tail5": [
+    null,
+    23536,
+    0,
+    0,
+    null
+  ],
+  "live_server_verified": false,
+  "tail5_sources": [
+    "runtime_required",
+    "package",
+    "package",
+    "package",
+    "runtime_required"
+  ],
+  "protocol_complete": false,
+  "server_version_source": "package",
+  "client_version_source": "package",
+  "source_note": "SV/CV 与固定尾项来自本次原生库；后五项第1、5项需要当前运行时参数，不套用旧表。",
+  "reference_tail5": [
     39133,
     23536,
     0,
     0,
     25504
   ],
-  "live_server_verified": false,
-  "server_version": 442,
-  "client_version": 5127,
-  "tail5_sources": [
-    "source",
-    "package",
-    "package",
-    "package",
-    "source"
-  ],
-  "source_status": "source_version_matched",
+  "reference_server_version": 442,
+  "reference_client_version": 5127,
+  "source_status": "source_protocol_outdated",
   "source_package_version": "0.35.6.433304",
-  "source_note": "国际服 0.35.6/433304；固定字段23536由最新包libBootloader.so 0x1ad5f10确认；其余尾项仍待运行时验证",
   "protocol_source": "source-protocol/JoinProtocolDefaults.kt",
   "protocol_source_sha256": "329317a11893565a02981012c7ebed23efa358e2ec95a0fc346c72905fa4badb"
 }

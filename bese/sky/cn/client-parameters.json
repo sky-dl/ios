@@ -9,18 +9,18 @@
     "apk_bytes": 2029251001,
     "package_entries_sha256": "f6f29ee04dbcf13f55a94bd390c3233e96160b914bfb3f8cfa2f1c65bf03ef57",
     "protocol_source_sha256": "329317a11893565a02981012c7ebed23efa358e2ec95a0fc346c72905fa4badb",
-    "inspector_revision": 1,
-    "inspector_sha256": "cee85249673a6a1fc37e156cbdbfff4ee9694bdda71b3ea1152717bfe0fa4a0b",
-    "download_url": "https://ma75.gdl.netease.com/Sky-Gold-0.17.0-431999-obt_78149_netease_unisec_minify_e239b88c6dd080154013f2dd9c95c599.apk?key1=067a6a745d4ea52f400d8100a99c8c69&key2=6b235673",
-    "generated_at": "2026-12-16T15:27:06+00:00",
-    "bytes_fetched": 220457405
+    "inspector_revision": 2,
+    "inspector_sha256": "ae10680c90e17b8da3eb18aa7adf851d9cb6966e90e4243b7c0838eb2d9fba34",
+    "download_url": "https://ma75.gdl.netease.com/Sky-Gold-0.17.0-431999-obt_78149_netease_unisec_minify_e239b88c6dd080154013f2dd9c95c599.apk?key1=6ee7a9283aaf449ba309ee7cd6858ede&key2=6b2e468c",
+    "generated_at": "2026-12-24T22:34:09+00:00",
+    "bytes_fetched": 195291581
   },
   "build_config": {
     "region": "cn",
     "package": "com.netease.sky",
     "version": "0.17.0",
     "version_code": "431999",
-    "generated_at": "2026-12-16T15:27:06+00:00",
+    "generated_at": "2026-12-24T22:34:09+00:00",
     "package_entries_sha256": "f6f29ee04dbcf13f55a94bd390c3233e96160b914bfb3f8cfa2f1c65bf03ef57",
     "APPLICATION_ID": "com.tgc.sky.android",
     "SKY_BUILD_ACCESS_KEY": "1743442606-5ea5c991fb897ec0e2aaf5b49ceb652d83e6360282d7c50b71f71afb61b0aa81",
@@ -33,19 +33,18 @@
     "PLATFORM": "android",
     "dex": "assets/_ntcfgss3.dat",
     "dex_sha256": "8ae2b9279f0f17310aa3950f7013815da8404bf03028e7685384852338e0a9f9",
-    "encoded_source_sha256": "4e25a58c8dd3e47ad7bd13612d75ed87da402d84f25d7f680bafbe9fe02ffed0",
     "source_entries": [
       "assets/_ntcfgss3.dat"
     ],
-    "status": "extracted",
-    "source": "com.tgc.sky.BuildConfig static DEX fields"
+    "status": "retained_same_package",
+    "source": "previous identical package fingerprint"
   },
   "map_hashes": {
     "region": "cn",
     "package": "com.netease.sky",
     "version": "0.17.0",
     "version_code": "431999",
-    "generated_at": "2026-12-16T15:27:06+00:00",
+    "generated_at": "2026-12-24T22:34:09+00:00",
     "package_entries_sha256": "f6f29ee04dbcf13f55a94bd390c3233e96160b914bfb3f8cfa2f1c65bf03ef57",
     "algorithm": "TGCL-record-type-order-signed-FNV1a32-xorfold16",
     "patch_entries": [],
@@ -1369,7 +1368,7 @@
     "package": "com.netease.sky",
     "version": "0.17.0",
     "version_code": "431999",
-    "generated_at": "2026-12-16T15:27:06+00:00",
+    "generated_at": "2026-12-24T22:34:09+00:00",
     "package_entries_sha256": "f6f29ee04dbcf13f55a94bd390c3233e96160b914bfb3f8cfa2f1c65bf03ef57",
     "package_tail5": [
       null,
@@ -1389,26 +1388,58 @@
     "sha256": "dfca7934a7ece09db7be0d6bca3d8ae16c69111f1c4aa39ffdd1fb0fc309ca39",
     "first_field_formula": "fold16(runtime_manager_hash)",
     "last_field_formula": "runtime_protocol_u16",
+    "server_version": 443,
+    "client_version": 5131,
+    "protocol_status": "package_sv_cv_extracted",
+    "protocol_evidence": {
+      "server_version": [
+        {
+          "value": 443,
+          "xref_vma": "0x1fe7e90",
+          "constant_vma": "0x6e834c",
+          "load_vma": "0x1fe7ea4"
+        }
+      ],
+      "client_version": [
+        {
+          "value": 5131,
+          "xref_vma": "0x1fe7ec0",
+          "constant_vma": "0x6e834e",
+          "load_vma": "0x1fe7ed4"
+        }
+      ]
+    },
+    "native_sha256": "dfca7934a7ece09db7be0d6bca3d8ae16c69111f1c4aa39ffdd1fb0fc309ca39",
     "tail5": [
+      null,
+      23568,
+      0,
+      0,
+      null
+    ],
+    "live_server_verified": false,
+    "tail5_sources": [
+      "runtime_required",
+      "package",
+      "package",
+      "package",
+      "runtime_required"
+    ],
+    "protocol_complete": false,
+    "server_version_source": "package",
+    "client_version_source": "package",
+    "source_note": "SV/CV 与固定尾项来自本次原生库；后五项第1、5项需要当前运行时参数，不套用旧表。",
+    "reference_tail5": [
       22993,
       23568,
       0,
       0,
       25536
     ],
-    "live_server_verified": false,
-    "server_version": 443,
-    "client_version": 5131,
-    "tail5_sources": [
-      "source",
-      "package",
-      "package",
-      "package",
-      "source"
-    ],
-    "source_status": "source_version_matched",
+    "reference_server_version": 443,
+    "reference_client_version": 5131,
+    "source_status": "source_reference_only",
     "source_package_version": "0.17.0.431999",
-    "source_note": "网易 0.17.0/431999 包内 SV/CV 443/5131 未变；NetVersion 尾 live JoinGame 进图成功佐证（2026-12-12）",
     "protocol_source": "source-protocol/JoinProtocolDefaults.kt",
     "protocol_source_sha256": "329317a11893565a02981012c7ebed23efa358e2ec95a0fc346c72905fa4badb"
   }
