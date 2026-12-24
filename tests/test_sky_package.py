@@ -23,15 +23,16 @@ class PackageTests(unittest.TestCase):
         version, code = full.rsplit('.', 1)
         source_tail = [int(x.strip()) for x in re.search(r'netVersionTail\s*=\s*intArrayOf\(([^)]+)\)', body)[1].split(',')]
         metadata = {'version': version, 'version_code': code}
-        native = {'package_tail5': [None, *source_tail[1:4], None]}
+        native = {'package_tail5': [None, *source_tail[1:4], None], 'runtime_fields': [0, 4],
+                  'server_version': 443, 'client_version': 5131, 'protocol_status': 'package_sv_cv_extracted'}
         value = complete_protocol('cn', metadata, native, source)
-        self.assertEqual(value['source_status'], 'source_version_matched')
-        self.assertEqual(value['tail5_sources'], ['source', 'package', 'package', 'package', 'source'])
+        self.assertEqual(value['source_status'], 'source_reference_only')
+        self.assertEqual(value['tail5_sources'], ['runtime_required', 'package', 'package', 'package', 'runtime_required'])
         self.assertEqual(len(value['tail5']), 5)
-        self.assertIsNone(complete_protocol('intl', metadata, native, source)['tail5'])
-        self.assertIsNone(complete_protocol('cn', dict(metadata, version_code='999999'), native, source)['tail5'])
+        self.assertEqual(complete_protocol('intl', metadata, native, source)['tail5'], native['package_tail5'])
+        self.assertEqual(complete_protocol('cn', dict(metadata, version_code='999999'), native, source)['tail5'], native['package_tail5'])
         wrong = list(native['package_tail5']); wrong[1] = (source_tail[1] + 1) % 65536
-        self.assertEqual(complete_protocol('cn', metadata, {'package_tail5':wrong}, source)['source_status'],
+        self.assertEqual(complete_protocol('cn', metadata, dict(native, package_tail5=wrong), source)['source_status'],
                          'source_conflicts_with_package')
 
     def test_exact_scene_long_code(self):

@@ -5,6 +5,8 @@ from pathlib import Path
 
 
 def summary(root):
+    manifest = root / 'bese' / 'sky' / 'manifest.json'
+    checked = json.loads(manifest.read_text('utf-8-sig')).get('regions', {}) if manifest.exists() else {}
     lines = ['## Latest package protocol', '',
              '| Server | Package build | SV | CV | NetVersion tail (5) | Status |',
              '|---|---|---|---|---|---|']
@@ -14,10 +16,15 @@ def summary(root):
             lines.append(f'| {region} | unavailable | — | — | — | missing |')
             continue
         data = json.loads(file.read_text('utf-8-sig'))
-        tail = ', '.join('runtime' if value is None else str(value)
-                         for value in data.get('tail5', data.get('package_tail5', [])))
+        origins = data.get('tail5_sources', [])
+        tail = ', '.join(('runtime' if index < len(origins) and origins[index] == 'runtime_required'
+                          else 'unresolved') if value is None else str(value)
+                         for index, value in enumerate(data.get('tail5', data.get('package_tail5', []))))
+        status = data.get('protocol_status', 'unresolved')
+        if checked.get(region, {}).get('status') == 'failed':
+            status = 'check failed; retained ' + data.get('generated_at', 'previous data')
         lines.append(f"| {region} | {data['version_code']} | {data.get('server_version', '—')} | "
-                     f"{data.get('client_version', '—')} | [{tail}] | {data.get('protocol_status', 'unresolved')} |")
+                     f"{data.get('client_version', '—')} | [{tail}] | {status} |")
     lines += ['', 'SV/CV and fixed tail fields are read from the current package. '
               'Runtime-only fields are not copied from source defaults.', '']
     return '\n'.join(lines)

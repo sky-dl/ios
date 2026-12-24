@@ -90,7 +90,7 @@ class PublicProtocolTests(unittest.TestCase):
 
     def test_old_source_sv_cv_cannot_override_package(self):
         source = (Path(__file__).resolve().parents[1] / 'source-protocol' / 'JoinProtocolDefaults.kt').read_text('utf-8-sig')
-        native = dict(version_constants(library()), package_tail5=[None, 23536, 0, 0, None])
+        native = dict(version_constants(library()), package_tail5=[None, 23536, 0, 0, None], runtime_fields=[0, 4])
         result = complete_protocol('intl', dict(version='0.35.6', version_code='433304'), native, source)
         self.assertEqual((result['server_version'], result['client_version']), (443, 5131))
         self.assertEqual(result['tail5'], [None, 23536, 0, 0, None])
@@ -103,6 +103,16 @@ class PublicProtocolTests(unittest.TestCase):
         self.assertEqual((result['server_version'], result['client_version']), (800, 9000))
         self.assertEqual(result['tail5'], native['package_tail5'])
         self.assertNotIn('reference_tail5', result)
+
+    def test_source_constant_references_cannot_block_native_protocol(self):
+        source = '''private val INTL_FALLBACK = StaticProtocolFallback(
+        packageVersion = "0.35.6.433304",
+        serverVersion = BuiltinGameParams.INTL_SERVER_VERSION,
+    )'''
+        native = dict(version_constants(library()), package_tail5=[None, 23536, 0, 0, None])
+        result = complete_protocol('intl', dict(version='0.35.6', version_code='433304'), native, source)
+        self.assertEqual(result['source_status'], 'source_reference_unresolved')
+        self.assertEqual((result['server_version'], result['client_version']), (443, 5131))
 
     def test_public_inspection_never_reads_encoded_containers(self):
         import public_package
@@ -150,6 +160,18 @@ class PublicProtocolTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'SV/CV extraction unresolved'):
                     inspect_region('cn', root, 'not-called', True)
             self.assertEqual(target.read_text('utf-8'), '{"retained":true}')
+
+    def test_summary_marks_retained_results_after_failed_check(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / 'bese' / 'sky' / 'cn' / 'netversion.json'
+            target.parent.mkdir(parents=True)
+            target.write_text(json.dumps(dict(version_code='431999', server_version=443,
+                client_version=5131, tail5=[None, 23568, 0, 0, None],
+                generated_at='2026-12-25T00:00:00Z')), 'utf-8')
+            (target.parent.parent / 'manifest.json').write_text(json.dumps(dict(
+                regions=dict(cn=dict(status='failed')))), 'utf-8')
+            self.assertIn('check failed; retained 2026-12-25T00:00:00Z', summary(root))
 
 
 if __name__ == '__main__':

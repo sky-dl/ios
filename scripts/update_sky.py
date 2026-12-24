@@ -98,7 +98,9 @@ def complete_protocol(region, metadata, native, source_text):
                       r'\s*=\s*StaticProtocolFallback\((.*?)\n\s{4}\)', source_text, re.S)
     extracted = native['package_tail5']
     result = dict(native, tail5=list(extracted), live_server_verified=False,
-        tail5_sources=['package' if value is not None else 'runtime_required' for value in extracted],
+        tail5_sources=['package' if value is not None else
+                      'runtime_required' if index in native.get('runtime_fields', []) else 'unresolved'
+                      for index, value in enumerate(extracted)],
         protocol_complete=False, server_version_source='package', client_version_source='package',
         source_note='SV/CV 与固定尾项来自本次原生库；后五项第1、5项需要当前运行时参数，不套用旧表。')
     if native.get('protocol_status') != 'package_sv_cv_extracted':
@@ -113,14 +115,17 @@ def complete_protocol(region, metadata, native, source_text):
         if not value:
             raise ValueError('Incomplete protocol source field in ' + name)
         return value[1]
-    package_version = field(r'packageVersion\s*=\s*"([^"]+)"')
-    if package_version != version_core(metadata['version']) + '.' + metadata['version_code']:
-        return dict(result, source_status='source_package_version_mismatch')
-    sv = int(field(r'serverVersion\s*=\s*([0-9]+)'))
-    cv = int(field(r'clientVersion\s*=\s*([0-9]+)'))
-    tail = [int(x.strip()) for x in field(r'netVersionTail\s*=\s*intArrayOf\(([^)]+)\)').split(',')]
-    if len(tail) != 5 or any(not 0 <= x <= 65535 for x in tail) or not (1 <= sv <= 65535 and 1 <= cv <= 65535):
-        raise ValueError('Invalid source protocol values')
+    try:
+        package_version = field(r'packageVersion\s*=\s*"([^"]+)"')
+        if package_version != version_core(metadata['version']) + '.' + metadata['version_code']:
+            return dict(result, source_status='source_package_version_mismatch')
+        sv = int(field(r'serverVersion\s*=\s*([0-9]+)'))
+        cv = int(field(r'clientVersion\s*=\s*([0-9]+)'))
+        tail = [int(x.strip()) for x in field(r'netVersionTail\s*=\s*intArrayOf\(([^)]+)\)').split(',')]
+        if len(tail) != 5 or any(not 0 <= x <= 65535 for x in tail) or not (1 <= sv <= 65535 and 1 <= cv <= 65535):
+            return dict(result, source_status='source_reference_invalid')
+    except ValueError:
+        return dict(result, source_status='source_reference_unresolved')
     if any(v is not None and v != tail[i] for i, v in enumerate(extracted)):
         return dict(result, source_status='source_conflicts_with_package')
     return dict(result, reference_tail5=tail,
