@@ -17,7 +17,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import requests
-from sky_package import RemoteAPK, check_url, http, inspect_archive, read_entry, sha256
+from sky_package import RemoteAPK, check_url, http, read_entry, sha256
+from public_package import inspect_public_archive
 from update_huawei import extract_app
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -91,11 +92,19 @@ def version_core(value):
 
 
 def complete_protocol(region, metadata, native, source_text):
-    """Read the actual Kotlin source; never copy values between package versions."""
+    """SV/CV come only from this APK; runtime tail fields remain explicit nulls."""
     name = 'CN_FALLBACK' if region == 'cn' else 'INTL_FALLBACK'
     match = re.search(r'private\s+val\s+' + name +
                       r'\s*=\s*StaticProtocolFallback\((.*?)\n\s{4}\)', source_text, re.S)
-    result = dict(native, tail5=None, live_server_verified=False)
+    extracted = native['package_tail5']
+    result = dict(native, tail5=list(extracted), live_server_verified=False,
+        tail5_sources=['package' if value is not None else 'runtime_required' for value in extracted],
+        protocol_complete=False, server_version_source='package', client_version_source='package',
+        source_note='SV/CV 与固定尾项来自本次原生库；后五项第1、5项需要当前运行时参数，不套用旧表。')
+    if native.get('protocol_status') != 'package_sv_cv_extracted':
+        result.pop('server_version', None)
+        result.pop('client_version', None)
+        return dict(result, source_status='package_protocol_unresolved')
     if not match:
         return dict(result, source_status='source_protocol_not_found')
     body = match[1]
@@ -112,15 +121,14 @@ def complete_protocol(region, metadata, native, source_text):
     tail = [int(x.strip()) for x in field(r'netVersionTail\s*=\s*intArrayOf\(([^)]+)\)').split(',')]
     if len(tail) != 5 or any(not 0 <= x <= 65535 for x in tail) or not (1 <= sv <= 65535 and 1 <= cv <= 65535):
         raise ValueError('Invalid source protocol values')
-    extracted = native['package_tail5']
     if any(v is not None and v != tail[i] for i, v in enumerate(extracted)):
         return dict(result, source_status='source_conflicts_with_package')
-    note = field(r'sourceNote\s*=\s*"([^"\n]+)"')
-    return dict(result, server_version=sv, client_version=cv,
-                tail5=[value if value is not None else tail[i] for i, value in enumerate(extracted)],
-                tail5_sources=['package' if value is not None else 'source' for value in extracted],
-                source_status='source_version_matched', source_package_version=package_version,
-                source_note=note, protocol_source='source-protocol/JoinProtocolDefaults.kt',
+    return dict(result, reference_tail5=tail,
+                reference_server_version=sv, reference_client_version=cv,
+                source_status=('source_protocol_outdated' if
+                    (sv, cv) != (native['server_version'], native['client_version'])
+                    else 'source_reference_only'), source_package_version=package_version,
+                protocol_source='source-protocol/JoinProtocolDefaults.kt',
                 protocol_source_sha256=sha256(source_text.encode('utf-8')))
 
 
@@ -144,9 +152,10 @@ def inspect_region(region, output, aapt, force=False):
         identity = dict(metadata, region=region, apk_bytes=remote.size,
                         package_entries_sha256=fingerprint,
                         protocol_source_sha256=sha256(protocol_text.encode('utf-8')),
-                        inspector_revision=1,
+                        inspector_revision=2,
                         inspector_sha256=sha256(Path(__file__).read_bytes() +
-                            (Path(__file__).parent / 'sky_package.py').read_bytes()),
+                            b''.join((Path(__file__).parent / name).read_bytes() for name in
+                                ('sky_package.py', 'public_package.py', 'native_protocol.py'))),
                         download_url=url, **catalog)
         matching = all(old.get(k) == v for k, v in identity.items() if k != 'download_url')
         complete = all((destination / n).exists() for n in
@@ -159,7 +168,7 @@ def inspect_region(region, output, aapt, force=False):
                         version=metadata['version'], version_code=metadata['version_code'],
                         package=metadata['package'], download_url=url, bytes_fetched=remote.fetched)
         print(region, 'extracting', metadata['version'], metadata['version_code'], flush=True)
-        build, rows, patches, native, ntcfgss = inspect_archive(archive)
+        build, rows, patches, native, ntcfgss = inspect_public_archive(archive)
         if build is not None:
             if (str(build['VERSION_CODE']) != metadata['version_code'] or
                     version_core(build['VERSION_NAME']) != version_core(metadata['version']) or
@@ -173,6 +182,18 @@ def inspect_region(region, output, aapt, force=False):
             if not re.fullmatch(r'[0-9]+-[a-fA-F0-9]{64}', build['SKY_BUILD_ACCESS_KEY']):
                 raise ValueError('Unrecognized compiled Sky build-access-key format')
             build.update(status='extracted', source='com.tgc.sky.BuildConfig static DEX fields')
+        else:
+            previous_build = load_json(destination / 'build-config.json', {})
+            same_package = all(previous_build.get(key) == value for key, value in
+                dict(package=metadata['package'], version_code=metadata['version_code'],
+                     package_entries_sha256=fingerprint).items())
+            if same_package and previous_build.get('SKY_BUILD_ACCESS_KEY'):
+                build = {key: value for key, value in previous_build.items()
+                         if key.isupper() or key in ('dex', 'dex_sha256', 'source_entries')}
+                build.update(status='retained_same_package', source='previous identical package fingerprint')
+            else:
+                build = dict(status='unavailable_in_public_entries', SKY_BUILD_ACCESS_KEY=None,
+                             source='no plain BuildConfig; encoded entries were not processed')
         stamp = now()
         common = dict(region=region, package=metadata['package'], version=metadata['version'],
                       version_code=metadata['version_code'], generated_at=stamp,
@@ -208,6 +229,9 @@ def inspect_region(region, output, aapt, force=False):
         return dict(region=region, status='updated', checked_at=stamp, package=metadata['package'],
                     version=metadata['version'], version_code=metadata['version_code'],
                     maps=len(rows), resolved=maps['resolved'], netversion_status=native['status'],
+                    server_version=netversion['server_version'], client_version=netversion['client_version'],
+                    tail5=netversion['tail5'], protocol_status=netversion['protocol_status'],
+                    protocol_complete=netversion['protocol_complete'],
                     ntcfgss_total=ntcfgss['total'], ntcfgss_decoded=ntcfgss['decoded'],
                     download_url=url, bytes_fetched=remote.fetched)
 
@@ -245,7 +269,7 @@ def update_downloads(output, aapt, intl_result):
 def compatibility(output):
     path = output / 'bese' / 'com.tgc.sky.android'
     build = load_json(output / 'bese' / 'sky' / 'intl' / 'build-config.json')
-    if not build:
+    if not build or not build.get('SKY_BUILD_ACCESS_KEY'):
         return
     path.mkdir(parents=True, exist_ok=True)
     key = build['SKY_BUILD_ACCESS_KEY']
