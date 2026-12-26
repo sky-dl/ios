@@ -41,6 +41,9 @@ def inspect_public_archive(archive):
     native = inspect_native(read_entry(archive, native_name))
     if native['protocol_status'] != 'package_sv_cv_extracted':
         raise ValueError('SV/CV extraction unresolved; refusing source-table substitution')
+    if native.get('tail_status') != 'complete_package_extraction':
+        raise ValueError('Full NetVersion tail extraction unresolved; retaining last-good metadata: '
+                         + native.get('tail_error', 'no complete package evidence'))
     # Listing encoded containers does not read, decode or guess their keys.
     files = [dict(ordinal=ordinal, entry=name, status='not_processed')
              for ordinal, name in ntcfgss_entries(names)]

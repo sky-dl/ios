@@ -92,7 +92,7 @@ def version_core(value):
 
 
 def complete_protocol(region, metadata, native, source_text):
-    """SV/CV come only from this APK; runtime tail fields remain explicit nulls."""
+    """SV/CV and the complete descriptor/snapshot-derived tail come from this APK."""
     name = 'CN_FALLBACK' if region == 'cn' else 'INTL_FALLBACK'
     match = re.search(r'private\s+val\s+' + name +
                       r'\s*=\s*StaticProtocolFallback\((.*?)\n\s{4}\)', source_text, re.S)
@@ -101,8 +101,12 @@ def complete_protocol(region, metadata, native, source_text):
         tail5_sources=['package' if value is not None else
                       'runtime_required' if index in native.get('runtime_fields', []) else 'unresolved'
                       for index, value in enumerate(extracted)],
-        protocol_complete=False, server_version_source='package', client_version_source='package',
-        source_note='SV/CV 与固定尾项来自本次原生库；后五项第1、5项需要当前运行时参数，不套用旧表。')
+        protocol_complete=(native.get('tail_status') == 'complete_package_extraction'
+                           and len(extracted) == 5 and all(type(value) is int for value in extracted)),
+        server_version_source='package', client_version_source='package',
+        source_note=('SV/CV 与后五项均由本次原生库解析：RPC 描述符继承闭包排序后 FNV-1a32 折叠、构造器常量/清零、快照头写入；未使用外部已知值。'
+                     if native.get('tail_status') == 'complete_package_extraction' else
+                     '仅发布独立确认的字段；完整后五项尚未解析，不套用旧表。'))
     if native.get('protocol_status') != 'package_sv_cv_extracted':
         result.pop('server_version', None)
         result.pop('client_version', None)
@@ -160,7 +164,7 @@ def inspect_region(region, output, aapt, force=False):
                         inspector_revision=2,
                         inspector_sha256=sha256(Path(__file__).read_bytes() +
                             b''.join((Path(__file__).parent / name).read_bytes() for name in
-                                ('sky_package.py', 'public_package.py', 'native_protocol.py'))),
+                                ('sky_package.py', 'public_package.py', 'native_protocol.py', 'native_tail.py'))),
                         download_url=url, **catalog)
         matching = all(old.get(k) == v for k, v in identity.items() if k != 'download_url')
         complete = all((destination / n).exists() for n in

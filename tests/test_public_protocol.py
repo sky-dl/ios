@@ -61,10 +61,11 @@ def map_fixture():
 
 
 def apk_fixture(native=None):
+    from test_public_tail import tail_library
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, 'w') as archive:
         archive.writestr('assets/Data/Levels/CandleSpace/Objects.level.bin', map_fixture())
-        archive.writestr('lib/arm64-v8a/libBootloader.so', library() if native is None else native)
+        archive.writestr('lib/arm64-v8a/libBootloader.so', tail_library() if native is None else native)
         archive.writestr('assets/_ntcfgss4.dat', b'not-read-or-decoded')
     return buffer.getvalue()
 
@@ -172,6 +173,11 @@ class PublicProtocolTests(unittest.TestCase):
             (target.parent.parent / 'manifest.json').write_text(json.dumps(dict(
                 regions=dict(cn=dict(status='failed')))), 'utf-8')
             self.assertIn('check failed; retained 2026-12-25T00:00:00Z', summary(root))
+
+    def test_missing_complete_tail_does_not_publish_sv_only_snapshot(self):
+        with zipfile.ZipFile(io.BytesIO(apk_fixture(library()))) as archive:
+            with self.assertRaisesRegex(ValueError, 'Full NetVersion tail extraction unresolved'):
+                inspect_public_archive(archive)
 
 
 if __name__ == '__main__':

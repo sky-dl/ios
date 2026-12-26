@@ -29,7 +29,7 @@
       currentKey = build.SKY_BUILD_ACCESS_KEY || '';
       $('key').textContent = currentKey || '待解析'; $('copy-key').disabled = !currentKey;
       const tail = protocol.tail5 || protocol.package_tail5 || [];
-      $('protocol').textContent = `SV ${protocol.server_version ?? '待解析'} · CV ${protocol.client_version ?? '待解析'} · 后五项 [${tail.map(x => x === null ? '待解析' : x).join(', ')}]`;
+      $('protocol').textContent = `SV ${protocol.server_version ?? '待解析'} · CV ${protocol.client_version ?? '待解析'} · 后五项 [${tail.map(x => x === null ? '待解析' : x).join(', ')}]${protocol.protocol_complete ? ' · 五项包内解析完成' : ' · 五项未完整解析'}`;
       const origins = (protocol.tail5_sources || []).map((value, index) => `${index + 1}:${value === 'package' ? '包内' : value === 'runtime_required' ? '需运行时' : '未解析'}`).join(' · ');
       $('provenance').textContent = `${protocol.source_note || '字段来自安装包动态解析'} ${origins}`;
       $('links').replaceChildren();

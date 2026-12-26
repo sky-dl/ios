@@ -25,8 +25,9 @@ def summary(root):
             status = 'check failed; retained ' + data.get('generated_at', 'previous data')
         lines.append(f"| {region} | {data['version_code']} | {data.get('server_version', '—')} | "
                      f"{data.get('client_version', '—')} | [{tail}] | {status} |")
-    lines += ['', 'SV/CV and fixed tail fields are read from the current package. '
-              'Runtime-only fields are not copied from source defaults.', '']
+    lines += ['', 'SV/CV and all five NetVersion tail fields are derived from the current package. '
+              'RPC names and snapshot-header construction supply previously runtime-only values; '
+              'source defaults and external known values are never substituted.', '']
     return '\n'.join(lines)
 
 

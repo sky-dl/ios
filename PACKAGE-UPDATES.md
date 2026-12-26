@@ -24,7 +24,16 @@ BuildConfig key 指安装包内公开编译的 `SKY_BUILD_ACCESS_KEY`，不是 G
 
 SV/CV：在 AArch64 原生库中定位 `ServerVersion: %hu`、`ClientVersion: %hu` 的字符串引用，再沿 LDR/LDRH 和 ELF RELA 重定位读取实际 u16 常量。使用动态定位，不写死数值或偏移。多个引用不一致、指针未解析或包内缺少证据均拒绝替换，不把源码回退表当作安装包提取结果。`protocol_evidence` 记录本次引用、常量地址及原生库 SHA256。
 
-后五项：通过 `NetVersion: ` 字符串引用定位构造器，提取固定字段和两个零字段。第 1 项为运行时 manager hash 折叠值，第 5 项为运行时协议 u16；静态分析未确定时，在 `package_tail5` 与 `tail5` 中明确为 null，来源 `runtime_required`。页面显示“待解析”，不使用旧表填满。完整运行时参考仅在精确版本匹配时另存 `reference_tail5`，不会进入可用参数。`protocol_complete=false` 表示不能单凭该静态数据构造完整五项。
+后五项已接入用户提供的 `extract-tail-20261226.py` 所示包内构造分析，提取实现为 `scripts/native_tail.py`，没有 `--known-tail0` 或外部已知值覆盖入口：
+
+- 第 1 项：扫描描述符构造器与调用点，解析类型名及父描述符，建立 RPC 继承闭包；排除 `NetRpcBase`，包含 `NetRpcBase`/`NetRpcEventBase` 派生类型及 `NetRpcEventBase` 本身。对唯一类名按 strcmp 顺序拼接，以 FNV-1a32 初值 `0x811c9dc5` 累加并折叠至 u16。
+- 第 2 项：唯一 NetVersion 构造器调用前的 `mov w4,#imm`，并与 `NetVersion: ` 字符串引用定位结果交叉检查。
+- 第 3、4 项：构造器 `stur wzr,[x0,#6]` 对应的两个零字段。
+- 第 5 项：零填充快照缓冲区后，写入快照头首 u16 的唯一常量；同时要求 NetVersion 调用点存在 `ldrh w5,[x8,#0xc]`，记录零填充调用与头字段写入地址。
+
+任何未解析的描述符、父类/同名冲突、继承环、构造器/头常量歧义或缺少签名，都会阻止发布完整协议组，保留最近成功结果；不以源码表补齐。`package_tail5` 与 `tail5` 都来自当次库；成功时 `protocol_complete=true`，五项来源均为 `package`。证据包含 RPC 类名清单和其 SHA256、入选数量、构造器/调用点地址、快照写入地址及原生库 SHA256。
+
+国际服 433304 本机原生库复算结果为 `[4685,23536,0,0,25504]`，2859 个描述符中入选 191 个 RPC 类型，未解析调用点为 0；`4685` 来自复算而非源码回退表中的 `39133`。此验证不等于所有版本或在线热更新均已验证，工作流每次仍重新定位并校验。
 
 没有 Python 版本数值表或跨版本补值。国服和国际服各自解析，不混用。国际服 433304 原生库实际读出 SV=443、CV=5131，旧源码中的 442/5127 会被标记 `source_protocol_outdated`，不会覆盖包内结果。
 

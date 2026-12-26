@@ -127,4 +127,17 @@ def version_constants(data):
 
 
 def inspect_native(data):
-    return dict(native_netversion(data), **version_constants(data))
+    from native_tail import extract_complete_tail
+    fixed = native_netversion(data)
+    result = dict(fixed, **version_constants(data))
+    try:
+        complete = extract_complete_tail(data)
+        if any(value is not None and value != complete['package_tail5'][index]
+               for index, value in enumerate(fixed['package_tail5'])):
+            raise ValueError('Full tail constructor disagrees with string-xref extraction')
+        result.update(complete, status='complete_package_extraction')
+    except (ValueError, struct.error) as error:
+        # Keep only independently established partial values. The caller rejects
+        # publication of an incomplete protocol rather than filling source values.
+        result.update(tail_status='package_tail_unresolved', tail_error=str(error)[:220])
+    return result
