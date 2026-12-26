@@ -2,13 +2,10 @@
   "regions": {
     "cn": {
       "region": "cn",
-      "status": "unchanged",
-      "checked_at": "2026-12-26T06:39:55+00:00",
-      "version": "0.17.0",
-      "version_code": "431999",
-      "package": "com.netease.sky",
-      "download_url": "https://ma75.gdl.netease.com/Sky-Gold-0.17.0-431999-obt_78149_netease_unisec_minify_e239b88c6dd080154013f2dd9c95c599.apk?key1=372d8a263563415328c0612a5921ec9f&key2=6b3009f9",
-      "bytes_fetched": 14936509,
+      "status": "failed",
+      "checked_at": "2026-12-26T09:44:22+00:00",
+      "error_type": "ValueError",
+      "error": "Full NetVersion tail extraction unresolved; retaining last-good metadata: Multiple executable segments require explicit coverage",
       "current": {
         "package": "com.netease.sky",
         "version": "0.17.0",
@@ -35,13 +32,29 @@
     },
     "intl": {
       "region": "intl",
-      "status": "unchanged",
-      "checked_at": "2026-12-26T06:39:54+00:00",
+      "status": "updated",
+      "checked_at": "2026-12-26T09:44:13+00:00",
+      "package": "com.tgc.sky.android.huawei",
       "version": "0.35.6 (433304)",
       "version_code": "433304",
-      "package": "com.tgc.sky.android.huawei",
+      "maps": 117,
+      "resolved": 117,
+      "netversion_status": "complete_package_extraction",
+      "server_version": 443,
+      "client_version": 5131,
+      "tail5": [
+        4685,
+        23536,
+        0,
+        0,
+        25504
+      ],
+      "protocol_status": "package_sv_cv_extracted",
+      "protocol_complete": true,
+      "ntcfgss_total": 0,
+      "ntcfgss_decoded": 0,
       "download_url": "https://appdlc-dra.hispace.dbankcloud.com/dl/appdl/application/apk/21/216bdc56b259421294017d4f5fcd2b41/com.tgc.sky.android.huawei.2611260218.apk?maple=0&trackId=0&distOpEntity=HKS",
-      "bytes_fetched": 16511058,
+      "bytes_fetched": 234614866,
       "current": {
         "package": "com.tgc.sky.android.huawei",
         "version": "0.35.6 (433304)",
@@ -52,12 +65,12 @@
         "package_entries_sha256": "5a2e68a27d05750f1e27556e09ace36c6c92efa51f219bd0f56c921e914a95be",
         "protocol_source_sha256": "329317a11893565a02981012c7ebed23efa358e2ec95a0fc346c72905fa4badb",
         "inspector_revision": 2,
-        "inspector_sha256": "273061e52faf0ddc560943d288a32754955f91590badf46e9a46eb0c1b590e0a",
+        "inspector_sha256": "89fa4c5664f325e0ba2dc78e2b1aa5a342432e71db425759f0cf5d0eec3f10ca",
         "download_url": "https://appdlc-dra.hispace.dbankcloud.com/dl/appdl/application/apk/21/216bdc56b259421294017d4f5fcd2b41/com.tgc.sky.android.huawei.2611260218.apk?maple=0&trackId=0&distOpEntity=HKS",
         "catalog_version": "0.35.6 (433304)",
         "catalog_version_code": "433304",
         "catalog_apk_sha256": "d1400e6ce92ec775e83c3a0a3db7954baad202891f0a7cb3c2bdceac3d2096b1",
-        "generated_at": "2026-12-24T22:37:42+00:00",
+        "generated_at": "2026-12-26T09:44:13+00:00",
         "bytes_fetched": 234614866
       },
       "files": {
@@ -71,9 +84,9 @@
     }
   },
   "schema_version": 1,
-  "checked_at": "2026-12-26T06:39:55+00:00",
+  "checked_at": "2026-12-26T09:44:23+00:00",
   "downloads": {
     "status": "ok",
-    "checked_at": "2026-12-26T06:39:55+00:00"
+    "checked_at": "2026-12-26T09:44:23+00:00"
   }
 }
