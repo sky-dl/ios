@@ -3,11 +3,11 @@
     "cn": {
       "region": "cn",
       "status": "unchanged",
-      "checked_at": "2026-12-26T18:25:28+00:00",
+      "checked_at": "2026-12-26T22:26:07+00:00",
       "version": "0.17.0",
       "version_code": "431999",
       "package": "com.netease.sky",
-      "download_url": "https://ma75.gdl.netease.com/Sky-Gold-0.17.0-431999-obt_78149_netease_unisec_minify_e239b88c6dd080154013f2dd9c95c599.apk?key1=7853413c0cfb7f55e178ed11e1b6e6d7&key2=6b30af54",
+      "download_url": "https://ma75.gdl.netease.com/Sky-Gold-0.17.0-431999-obt_78149_netease_unisec_minify_e239b88c6dd080154013f2dd9c95c599.apk?key1=5daffbfbaa97a931febbc4a1e46b47b5&key2=6b30e7bc",
       "bytes_fetched": 14936509,
       "current": {
         "package": "com.netease.sky",
@@ -20,7 +20,7 @@
         "protocol_source_sha256": "329317a11893565a02981012c7ebed23efa358e2ec95a0fc346c72905fa4badb",
         "inspector_revision": 2,
         "inspector_sha256": "a22f4221f5032ee6fcc3aafc6357ab389b662dc8389c74e6e065594c0bde83be",
-        "download_url": "https://ma75.gdl.netease.com/Sky-Gold-0.17.0-431999-obt_78149_netease_unisec_minify_e239b88c6dd080154013f2dd9c95c599.apk?key1=7853413c0cfb7f55e178ed11e1b6e6d7&key2=6b30af54",
+        "download_url": "https://ma75.gdl.netease.com/Sky-Gold-0.17.0-431999-obt_78149_netease_unisec_minify_e239b88c6dd080154013f2dd9c95c599.apk?key1=5daffbfbaa97a931febbc4a1e46b47b5&key2=6b30e7bc",
         "generated_at": "2026-12-26T14:39:02+00:00",
         "bytes_fetched": 195291581
       },
@@ -36,7 +36,7 @@
     "intl": {
       "region": "intl",
       "status": "unchanged",
-      "checked_at": "2026-12-26T18:25:28+00:00",
+      "checked_at": "2026-12-26T22:26:07+00:00",
       "version": "0.35.6 (433304)",
       "version_code": "433304",
       "package": "com.tgc.sky.android.huawei",
@@ -71,9 +71,9 @@
     }
   },
   "schema_version": 1,
-  "checked_at": "2026-12-26T18:25:29+00:00",
+  "checked_at": "2026-12-26T22:26:08+00:00",
   "downloads": {
     "status": "ok",
-    "checked_at": "2026-12-26T18:25:29+00:00"
+    "checked_at": "2026-12-26T22:26:08+00:00"
   }
 }
