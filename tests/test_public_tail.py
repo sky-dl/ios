@@ -55,6 +55,32 @@ def tail_library(snapshot=25001, state=23001, bad_getter=False, duplicate_name=F
 
 
 class PublicTailTests(unittest.TestCase):
+    def extra_segment(self, data, words):
+        result = bytearray(data)
+        file_offset = len(result)
+        result.extend(bytes(256))
+        struct.pack_into('<H', result, 56, 3)
+        struct.pack_into('<II6Q', result, 176, 1, 5, file_offset, 0x9000, 0,
+                         256, 256, 4096)
+        for index, word in enumerate(words):
+            struct.pack_into('<I', result, file_offset + index * 4, word)
+        return result
+
+    def test_rpc_registration_in_second_executable_segment_is_included(self):
+        data = self.extra_segment(tail_library(), [adr(0, 0x3980, 0x9000),
+            adr(1, 0x23C0, 0x9004), adr(2, 0x1A10, 0x9008), branch(0x1900, 0x900C)])
+        for address in range(0x3260, 0x3270, 4):
+            struct.pack_into('<I', data, address, 0xD503201F)
+        value = extract_complete_tail(bytes(data))
+        self.assertEqual(value['package_tail5'][0], rpc_hash(['NetRpcEventBase', 'PlaySoundRpc', 'CandleLight']))
+        self.assertEqual(len(value['tail5_evidence']['executable_segments']), 2)
+        self.assertEqual(value['tail5_evidence']['rpc_closure']['descriptors'], 4)
+
+    def test_second_segment_constructor_call_cannot_be_ignored(self):
+        data = self.extra_segment(tail_library(), [branch(0x1800, 0x9000)])
+        with self.assertRaisesRegex(ValueError, '调用点 2'):
+            extract_complete_tail(bytes(data))
+
     def test_full_tail_is_built_from_constructor_and_descriptor_names(self):
         value = extract_complete_tail(tail_library())
         expected = rpc_hash(['NetRpcEventBase', 'PlaySoundRpc', 'CandleLight'])

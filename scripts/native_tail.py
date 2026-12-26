@@ -35,9 +35,17 @@ class ELF:
         cand = [s for s in self.segs if s[3] & 1]
         if not cand:
             raise ValueError('无可执行段')
-        if len(cand) != 1:
-            raise ValueError('Multiple executable segments require explicit coverage')
-        self.text_off, self.text_va, self.text_sz, _ = max(cand, key=lambda s: s[2])
+        self.exec_segments = sorted(cand, key=lambda segment: segment[1])
+        for previous, following in zip(self.exec_segments, self.exec_segments[1:]):
+            if previous[1] + previous[2] > following[1]:
+                raise ValueError('Overlapping executable virtual addresses')
+        if any(address % 4 or offset % 4 for offset, address, _, _ in cand):
+            raise ValueError('Unaligned AArch64 executable segment')
+        self.text_va = min(segment[1] for segment in cand)
+        self.text_sz = max(segment[1] + segment[2] for segment in cand) - self.text_va
+        if self.text_sz > 512 * 1024 * 1024:
+            raise ValueError('Executable virtual span exceeds inspection bound')
+        self.text_off = min(cand, key=lambda segment: segment[1])[0]
         self._words = None
 
     def va2off(self, va):
@@ -72,12 +80,19 @@ class ELF:
             return None
 
     def words(self):
-        """text 段 u32 数组（numpy 或 array('I')）"""
+        """All executable PT_LOAD segments, indexed by virtual address.
+
+        Holes contain invalid zero instructions, not bytes from intervening data
+        segments. BL destinations therefore retain their real PC-relative VA.
+        """
         if self._words is None:
-            raw = self.data[self.text_off:self.text_off + self.text_sz]
-            raw = raw[:len(raw) // 4 * 4]
+            raw = bytearray((self.text_sz + 3) // 4 * 4)
+            for offset, address, size, _ in self.exec_segments:
+                complete = size // 4 * 4
+                at = address - self.text_va
+                raw[at:at + complete] = self.data[offset:offset + complete]
             if _np is not None:
-                self._words = _np.frombuffer(raw, dtype='<u4').astype(_np.uint64)
+                self._words = _np.frombuffer(raw, dtype='<u4')
             else:
                 a = array('I')
                 a.frombytes(raw)
@@ -410,7 +425,9 @@ def extract_complete_tail(data):
         raise ValueError('Invalid package tail values')
     return dict(package_tail5=tail, tail5_evidence=dict(constructor=constructor,
         snapshot_header=snapshot, rpc_closure={key: value for key, value in rpc.items()
-                                              if key != 'selected_names'}),
+                                              if key != 'selected_names'},
+        executable_segments=[dict(file_offset=hex(offset), virtual_address=hex(address),
+                                  bytes=size) for offset, address, size, _ in elf.exec_segments]),
         rpc_type_names=rpc['selected_names'],
         tail_extractor_source='user-extract-tail-20261226',
         tail_extractor_source_sha256='5bac2ef6d9caeb3bc117fe6be7e16d77a7ab47838c796e32b81d9a13f581bd41',
