@@ -3,7 +3,7 @@
   "package": "com.tgc.sky.android.huawei",
   "version": "0.35.6 (433304)",
   "version_code": "433304",
-  "generated_at": "2026-12-26T09:44:13+00:00",
+  "generated_at": "2026-12-26T14:38:33+00:00",
   "package_entries_sha256": "5a2e68a27d05750f1e27556e09ace36c6c92efa51f219bd0f56c921e914a95be",
   "package_tail5": [
     4685,
@@ -79,7 +79,14 @@
       "fnv_prime": "0x01000193",
       "order": "strcmp-sorted unique names, concatenated without separator",
       "registration_rule": "exclude NetRpcBase; descendants of NetRpcBase or NetRpcEventBase; include NetRpcEventBase"
-    }
+    },
+    "executable_segments": [
+      {
+        "file_offset": "0xd0e000",
+        "virtual_address": "0xd12000",
+        "bytes": 33364944
+      }
+    ]
   },
   "rpc_type_names": [
     "AccountBuffRpc",
