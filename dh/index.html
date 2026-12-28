@@ -1,10 +1,17 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'"><title>账号登录</title><link rel="stylesheet" href="style.css"></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'"><title>账号登录</title><link rel="stylesheet" href="style.css"></head>
 <body><main><header><span class="logo">SKY</span><h1>账号登录</h1><p>单次执行 · 私有工作流</p></header>
-<details id="authorization" open><summary>GitHub 授权</summary><label>授权令牌<input id="github-token" type="password" autocomplete="off" placeholder="用于启动私有仓库工作流"></label><button id="connect" type="button">连接</button><small id="github-status">令牌仅保留在当前页面内存中，不保存到网站。</small></details>
-<form id="login"><label>登录方式<select id="provider"><option value="m4399">4399 账号密码</option><option value="netease">网易账号密码</option><option value="vivo">vivo 账号密码</option><option value="bilibili">哔哩哔哩账号密码</option><option value="json">登录凭据 JSON（各渠道）</option><option value="intl-key">国际服密钥</option></select></label>
-<div id="password-fields"><label>账号<input id="account" autocomplete="username" maxlength="256"></label><label>密码<input id="password" type="password" autocomplete="current-password" maxlength="512"></label></div>
-<label id="credential-field" hidden>登录凭据<textarea id="credential" rows="7" spellcheck="false" autocomplete="off"></textarea></label>
-<button id="submit" disabled>登录并保存</button><p class="hint">凭据加密写入 Cloudflare 数据库；成功后仅返回 AID 和创建时间。</p></form>
-<div id="status" role="status" aria-live="polite">等待授权</div><section id="result" hidden><dl><dt>AID</dt><dd id="aid"></dd><dt>创建时间</dt><dd id="created"></dd></dl></section>
-</main><script type="module" src="app.js"></script></body></html>
+<details id="authorization" open><summary>入口授权</summary><form id="access-form"><label>入口密码<input id="entry-password" name="entryPassword" type="password" autocomplete="off" required></label><button id="connect">解锁</button></form><small id="access-status">仅向可信使用者提供入口密码。授权在当前页面内存中解锁。</small></details>
+<form id="login"><label>渠道<select id="provider" name="provider"></select></label><label>登录方式<select id="mode" name="mode"></select></label>
+<label id="platform-field" hidden>平台<select name="platform"><option value="ad">安卓</option><option value="ios">iOS</option></select></label>
+<label id="account-field"><span id="account-label">账号</span><input id="account" name="account" autocomplete="username" maxlength="256"></label>
+<label id="password-field">渠道账号密码<input id="password" name="password" type="password" autocomplete="current-password" maxlength="512"></label>
+<label id="credential-field" hidden>登录凭据<textarea id="credential" name="credential" rows="7" spellcheck="false" autocomplete="off"></textarea></label>
+<div id="oauth-fields" hidden><label>授权平台<select id="oauth-type" name="authType"></select></label><label>玩家 ID<input name="playerId" autocomplete="off"></label><label>OAuth token<textarea name="token" rows="3" spellcheck="false" autocomplete="off"></textarea></label></div>
+<p id="provider-note" class="hint" hidden></p>
+<button id="submit" disabled>登录并保存</button><p class="hint">支持多个账号分别提交。凭据加密写入 CF；成功后仅显示 AID 和北京时间。</p></form>
+<div id="status" role="status" aria-live="polite">等待解锁</div><div id="tasks"></div>
+<template id="task-template"><section class="task"><h2 class="task-title"></h2><p class="task-status" role="status" aria-live="polite"></p><div class="qr-panel" hidden><img class="qr-image" alt="渠道登录二维码" hidden><p class="qr-expiry hint"></p><a class="authorization-link" target="_blank" rel="noopener noreferrer" hidden>打开官方授权页面</a></div>
+<form class="confirmation" hidden><label data-field="code" hidden>验证码<input name="code" autocomplete="one-time-code" maxlength="12"></label><label data-field="callback" hidden>授权回调 URL 或 JSON<textarea name="callback" rows="4" spellcheck="false" autocomplete="off"></textarea></label><label data-field="refreshToken" hidden>Refresh token（可选）<input name="refreshToken" type="password" autocomplete="off"></label><label data-field="loginToken" hidden>安全验证结果（如渠道要求）<textarea name="loginToken" rows="2" autocomplete="off"></textarea></label><button class="confirm-button">提交确认</button></form>
+<button class="cancel-button secondary" type="button" hidden>取消等待</button><dl class="task-result" hidden><dt>AID</dt><dd class="result-aid"></dd><dt>创建时间</dt><dd class="result-created"></dd></dl></section></template>
+</main><script type="module" src="form-app.mjs"></script></body></html>
