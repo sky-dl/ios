@@ -12,10 +12,13 @@ export function createGitHubClient(repository,token,request=fetch){
  const cached=new Map();
  return async function api(path,method='GET',body){
   const previous=cached.get(path);
-  const r=await request('https://api.github.com/repos/'+repository+path,{method,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(body?{'Content-Type':'application/json'}:{}),...(method==='GET'&&previous?.etag?{'If-None-Match':previous.etag}:{})},...(body?{body:JSON.stringify(body)}:{}),cache:'no-store'});
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);let r;
+  try{r=await request('https://api.github.com/repos/'+repository+path,{method,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(body?{'Content-Type':'application/json'}:{}),...(method==='GET'&&previous?.etag?{'If-None-Match':previous.etag}:{})},...(body?{body:JSON.stringify(body)}:{}),cache:'no-store',signal:controller.signal});}
+  catch{throw Object.assign(Error(method==='GET'?'结果查询暂时无法连接，后台任务仍在继续':'提交状态暂未确认，请勿重复提交'),{retryable:method==='GET',requestUncertain:method!=='GET'});}
+  finally{clearTimeout(timer);}
   if(r.status===304)return previous?.value;
   if(r.status===404)return null;
-  if(!r.ok)throw Object.assign(Error(`授权请求失败（HTTP ${r.status}）`),{status:r.status});
+  if(!r.ok)throw Object.assign(Error(`授权请求失败（HTTP ${r.status}）`),{status:r.status,retryable:[429,502,503,504].includes(r.status)});
   const value=r.status===204?{}:await r.json();
   if(method==='GET')cached.set(path,{value,etag:r.headers.get('ETag')});else cached.delete(path);
   return value;

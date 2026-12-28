@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'"><title>账号登录</title><link rel="stylesheet" href="style.css"></head>
-<body><main><header><span class="logo">SKY</span><h1>账号登录</h1><p>单次执行 · 私有工作流</p></header>
-<details id="authorization" open><summary>入口授权</summary><form id="access-form"><label>入口密码<input id="entry-password" name="entryPassword" type="password" autocomplete="off" required></label><button id="connect">解锁</button></form><small id="access-status">仅向可信使用者提供入口密码。授权在当前页面内存中解锁。</small></details>
+<body><main><header><span class="logo">SKY</span><h1>账号登录</h1><p>单次执行 · 私有工作流</p><button id="logout" class="logout secondary" type="button" hidden title="清除本浏览器保存的授权">退出</button></header>
+<details id="authorization" open><summary>入口授权</summary><form id="access-form"><label>入口密码<input id="entry-password" name="entryPassword" type="password" autocomplete="off" required></label><button id="connect">解锁</button></form><small id="access-status">本浏览器加密记住授权，退出可清除。账号凭据加密长期保存在 CF。</small></details>
 <form id="login"><label>渠道<select id="provider" name="provider"></select></label><label>登录方式<select id="mode" name="mode"></select></label>
 <label id="platform-field" hidden>平台<select name="platform"><option value="ad">安卓（ad）</option><option value="ios">苹果（ios）</option></select></label>
 <label id="account-field"><span id="account-label">账号</span><input id="account" name="account" autocomplete="username" maxlength="256"></label>
