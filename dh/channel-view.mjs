@@ -5,3 +5,6 @@ export function channelScope(value){
 export function cancelWhenSwitching(task,scope){
  return task.active&&task.scope!==scope&&waiting.has(task.stage);
 }
+export function cancelWhenClosing(task){
+ return task.active&&waiting.has(task.stage);
+}

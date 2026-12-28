@@ -1,6 +1,6 @@
-import {channels,modeNames,oauthTypes,normalizeLoginInput} from './channels.mjs';
+import {channels,modeNames,oauthTypes,normalizeLoginInput} from './channels.mjs?v=2';
 import {unlockAuthorization,createGitHubClient,encryptLogin,openProgress,sendCommand,contentJson} from './transport.mjs';
-import {channelScope,cancelWhenSwitching} from './channel-view.mjs';
+import {channelScope,cancelWhenClosing} from './channel-view.mjs?v=2';
 import {rememberedAccess} from './remember.mjs?v=2';
 const $=id=>document.getElementById(id),form=$('login');
 let config,client,entryPassword='';
@@ -8,10 +8,12 @@ const tasks=new Set();
 const remembered=rememberedAccess();
 function currentScope(){return channelScope({provider:$('provider').value,mode:$('mode').value,platform:form.elements.namedItem('platform').value});}
 function refreshChannel(){
- const scope=currentScope();
- for(const task of [...tasks]){if(cancelWhenSwitching(task,scope))task.cancel();else task.node.hidden=task.scope!==scope;}
+ closeResponses();
  for(const name of ['account','password','credential','token','playerId'])form.elements.namedItem(name).value='';
  message(client?'请选择当前渠道的登录方式':'等待解锁');
+}
+function closeResponses(){
+ for(const task of [...tasks]){if(task.closed)continue;if(cancelWhenClosing(task))task.cancel();else task.closeView();}
 }
 const message=(text,error=false)=>{$('status').textContent=text;$('status').dataset.error=String(error);};
 const option=(value,text)=>{const o=document.createElement('option');o.value=value;o.textContent=text;return o;};
@@ -49,17 +51,18 @@ $('logout').addEventListener('click',async()=>{
  try{await remembered.forget();message('已退出并清除本机授权，CF 中的账号凭据仍保留');}catch{message('本机授权清除未完成，请清理此站点的浏览器数据',true);}
 });
 function createTask(input){
- const node=$('task-template').content.firstElementChild.cloneNode(true);$('tasks').prepend(node);
+ const node=$('task-template').content.firstElementChild.cloneNode(true);$('tasks').replaceChildren(node);
  node.querySelector('.task-title').textContent=channels.find(x=>x.id===input.provider).name+(input.server==='China'?' · '+(input.platform==='ios'?'苹果（ios）':'安卓（ad）'):'')+' · '+modeNames[input.mode];
  const state=node.querySelector('.task-status'),confirm=node.querySelector('.confirmation'),cancel=node.querySelector('.cancel-button');
- let timer;const task={node,key:null,id:input.requestId,api:client,active:true,confirm,fields:[],expiresAt:0,lastSha:'',scope:channelScope(input),stage:'queued',dispatching:false,cancelRequested:false,cancelSent:false};
+ let timer;const task={node,key:null,id:input.requestId,api:client,active:true,closed:false,confirm,fields:[],expiresAt:0,lastSha:'',scope:channelScope(input),stage:'queued',dispatching:false,cancelRequested:false,cancelSent:false};
  tasks.add(task);node.hidden=task.scope!==currentScope();cancel.hidden=false;
- const startedAt=Date.now();task.text='';task.message=(text,error=false)=>{task.text=text;state.textContent=text;state.dataset.error=String(error);};
- task.finish=()=>{task.active=false;clearInterval(timer);confirm.hidden=true;cancel.hidden=true;node.querySelector('.qr-panel').hidden=true;};
- task.sendCancellation=async()=>{if(!task.key||!task.dispatching||task.cancelSent)return;task.cancelSent=true;try{await sendCommand(task.api,task.key,task.id,{type:'cancel'});}catch(error){if(currentScope()===task.scope)message('取消请求未能确认：'+error.message,true);}};
- task.cancel=()=>{if(task.cancelRequested)return;task.cancelRequested=true;task.finish();node.querySelector('.qr-image').removeAttribute('src');node.remove();tasks.delete(task);void task.sendCancellation();};
+ const startedAt=Date.now();task.text='';task.message=(text,error=false)=>{if(task.closed)return;task.text=text;state.textContent=text;state.dataset.error=String(error);};
+ task.closeView=()=>{task.closed=true;clearInterval(timer);node.querySelector('.qr-image').removeAttribute('src');for(const field of confirm.querySelectorAll('input,textarea'))field.value='';node.remove();if(!task.active)tasks.delete(task);};
+ task.finish=()=>{task.active=false;clearInterval(timer);confirm.hidden=true;cancel.hidden=true;node.querySelector('.qr-panel').hidden=true;const sms=node.querySelector('.manual-sms');if(sms)sms.hidden=true;if(task.closed)tasks.delete(task);};
+ task.sendCancellation=async()=>{if(!task.key||!task.dispatching||task.cancelSent)return;task.cancelSent=true;try{await sendCommand(task.api,task.key,task.id,{type:'cancel'});}catch(error){if(!task.closed&&currentScope()===task.scope)message('取消请求未能确认：'+error.message,true);}};
+ task.cancel=()=>{if(task.cancelRequested)return;task.cancelRequested=true;task.finish();task.closeView();tasks.delete(task);void task.sendCancellation();};
  task.progress=value=>{
-  if(!task.active)return;task.stage=value.status;
+  if(!task.active)return;task.stage=value.status;if(task.closed)return;
   task.message(value.message||({preparing:'正在准备登录…',game_login:'正在完成游戏登录…',saving:'正在加密保存凭据…'}[value.status]||'等待渠道确认…'));
   const image=node.querySelector('.qr-image'),link=node.querySelector('.authorization-link');
   if(value.qrImage?.startsWith('data:image/')){image.src=value.qrImage;image.hidden=false;}else image.hidden=true;
@@ -115,6 +118,7 @@ async function monitor(task){
 }
 form.addEventListener('submit',async event=>{
  event.preventDefault();if(!client)return;const button=$('submit');button.disabled=true;let task;
+ closeResponses();
  try{
   const raw=Object.fromEntries(new FormData(form));
   const input=normalizeLoginInput({...raw,requestId:crypto.randomUUID(),entryPassword});
