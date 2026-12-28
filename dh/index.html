@@ -12,6 +12,7 @@
 <button id="submit" disabled>登录并保存</button><p class="hint">支持多个账号分别提交。凭据加密写入 CF；成功后仅显示 AID 和北京时间。</p></form>
 <div id="status" role="status" aria-live="polite">等待解锁</div><div id="tasks"></div>
 <template id="task-template"><section class="task"><h2 class="task-title"></h2><p class="task-status" role="status" aria-live="polite"></p><div class="qr-panel" hidden><img class="qr-image" alt="渠道登录二维码" hidden><p class="qr-expiry hint"></p><a class="authorization-link" target="_blank" rel="noopener noreferrer" hidden>打开官方授权页面</a></div>
+<div class="manual-sms" hidden><p>请使用登录手机号发送短信至 <strong class="sms-number"></strong>，内容为 <strong class="sms-content"></strong>。</p><a class="authorization-link" rel="noreferrer">打开发短信</a></div>
 <form class="confirmation" hidden><label data-field="code" hidden>验证码<input name="code" autocomplete="one-time-code" maxlength="12"></label><label data-field="callback" hidden>授权回调 URL 或 JSON<textarea name="callback" rows="4" spellcheck="false" autocomplete="off"></textarea></label><label data-field="refreshToken" hidden>Refresh token（可选）<input name="refreshToken" type="password" autocomplete="off"></label><label data-field="loginToken" hidden>安全验证结果（如渠道要求）<textarea name="loginToken" rows="2" autocomplete="off"></textarea></label><button class="confirm-button">提交确认</button></form>
 <button class="cancel-button secondary" type="button" hidden>取消等待</button><dl class="task-result" hidden><dt>AID</dt><dd class="result-aid"></dd><dt>创建时间</dt><dd class="result-created"></dd></dl></section></template>
-</main><script type="module" src="form-app.mjs?v=20261229-remember2"></script></body></html>
+</main><script type="module" src="form-app.mjs?v=20261229-login-context3"></script></body></html>

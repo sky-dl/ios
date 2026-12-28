@@ -66,6 +66,8 @@ function createTask(input){
   let url;try{url=new URL(value.authorizationUrl);}catch{}
   if(url?.protocol==='https:'&&!url.username&&!url.password){link.href=url.href;link.hidden=false;}else link.hidden=true;
   node.querySelector('.qr-panel').hidden=image.hidden&&link.hidden;
+  const sms=node.querySelector('.manual-sms'),number=String(value.manualSms?.number||''),content=String(value.manualSms?.content||'');
+  if(sms){sms.hidden=!/^\+?\d{5,20}$/.test(number)||!content||content.length>160;if(!sms.hidden){sms.querySelector('.sms-number').textContent=number;sms.querySelector('.sms-content').textContent=content;sms.querySelector('a').href='sms:'+number+'?body='+encodeURIComponent(content);}}
   task.expiresAt=Number(value.expiresAt)||0;
   task.fields=(value.fields||[]).filter(x=>['code','callback','refreshToken','loginToken'].includes(x));
   for(const label of confirm.querySelectorAll('[data-field]'))label.hidden=!task.fields.includes(label.dataset.field);
