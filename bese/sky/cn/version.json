@@ -6,10 +6,10 @@
   "region": "cn",
   "apk_bytes": 2029251001,
   "package_entries_sha256": "f6f29ee04dbcf13f55a94bd390c3233e96160b914bfb3f8cfa2f1c65bf03ef57",
-  "protocol_source_sha256": "329317a11893565a02981012c7ebed23efa358e2ec95a0fc346c72905fa4badb",
+  "protocol_source_sha256": "99971e3383ea519fd1ca8ec8064311854934ed7729f72aec457f7694c46cb8f5",
   "inspector_revision": 2,
   "inspector_sha256": "a22f4221f5032ee6fcc3aafc6357ab389b662dc8389c74e6e065594c0bde83be",
-  "download_url": "https://ma75.gdl.netease.com/Sky-Gold-0.17.0-431999-obt_78149_netease_unisec_minify_e239b88c6dd080154013f2dd9c95c599.apk?key1=4b16cbad1f37b7fafa1b4e46f24c4dbf&key2=6b324c6e",
-  "generated_at": "2026-12-26T14:39:02+00:00",
+  "download_url": "https://ma75.gdl.netease.com/Sky-Gold-0.17.0-431999-obt_78149_netease_unisec_minify_e239b88c6dd080154013f2dd9c95c599.apk?key1=b66da05859c1bc9c6affc049fd861521&key2=6b32a0bb",
+  "generated_at": "2026-12-28T05:48:58+00:00",
   "bytes_fetched": 195291581
 }
