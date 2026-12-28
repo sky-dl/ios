@@ -1,7 +1,7 @@
 import {channels,modeNames,oauthTypes,normalizeLoginInput} from './channels.mjs';
 import {unlockAuthorization,createGitHubClient,encryptLogin,openProgress,sendCommand,contentJson} from './transport.mjs';
 import {channelScope,cancelWhenSwitching} from './channel-view.mjs';
-import {rememberedAccess} from './remember.mjs';
+import {rememberedAccess} from './remember.mjs?v=2';
 const $=id=>document.getElementById(id),form=$('login');
 let config,client,entryPassword='';
 const tasks=new Set();
@@ -29,13 +29,15 @@ function selectProvider(){const old=$('mode').value,modes=channels.find(x=>x.id=
 $('provider').addEventListener('change',()=>{selectProvider();refreshChannel();});$('mode').addEventListener('change',()=>{layout();refreshChannel();});form.elements.namedItem('platform').addEventListener('change',refreshChannel);selectProvider();
 try{config=await(await fetch('config.json',{cache:'no-store'})).json();}catch{message('页面配置加载失败，请刷新重试',true);}
 async function connectPassword(password,save=true){
- const token=await unlockAuthorization(password,config.authorization),candidate=createGitHubClient(config.repository,token),repository=await candidate('');
- if(!repository?.private)throw Error('无法访问指定私有仓库，授权可能已经失效');
+ const token=await unlockAuthorization(password,config.authorization),candidate=createGitHubClient(config.repository,token);
+ // Restoring a locally verified authorization must not depend on a new network
+ // request. Expired repository permissions remain errors on the actual request.
+ if(save){const repository=await candidate('');if(!repository?.private)throw Error('无法访问指定私有仓库，授权可能已经失效');}
  client=candidate;entryPassword=password;$('entry-password').value='';$('authorization').open=false;$('authorization').hidden=true;$('logout').hidden=false;$('submit').disabled=false;
- if(save)try{await remembered.save(config.repository,password);}catch{message('已解锁，但本浏览器未能保存授权，下次打开需重新解锁',true);return;}
+ if(save)try{await remembered.save(config.repository,password);void navigator.storage?.persist?.().catch(()=>{});}catch{message('已解锁，但本浏览器未能保存授权，下次打开需重新解锁',true);return;}
  message('请选择渠道并提交表单');
 }
-if(config){try{const stored=await remembered.restore(config.repository);if(stored){message('正在恢复本浏览器授权…');await connectPassword(stored,false);}}catch{message('请输入入口密码解锁');}}
+if(config){message('正在恢复本浏览器授权…');try{const stored=await remembered.restore(config.repository);if(stored)await connectPassword(stored,false);else message('请输入入口密码解锁');}catch{message('本浏览器保存的入口授权无法恢复，请重新解锁',true);}}
 $('access-form').addEventListener('submit',async event=>{
  event.preventDefault();const button=$('connect');button.disabled=true;
  try{
