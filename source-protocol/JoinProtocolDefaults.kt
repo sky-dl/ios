@@ -50,12 +50,12 @@ object JoinProtocolDefaults {
     )
 
     private val INTL_FALLBACK = StaticProtocolFallback(
-        serverVersion = 442,
-        clientVersion = 5127,
-        netVersionTail = intArrayOf(39133, 23536, 0, 0, 25504),
+        serverVersion = 443,
+        clientVersion = 5131,
+        netVersionTail = intArrayOf(4685, 23536, 0, 0, 25504),
         packageVersion = "0.35.6.433304",
         tableDate = LocalDate.of(2026, 12, 12),
-        sourceNote = "国际服 0.35.6/433304；固定字段23536由最新包libBootloader.so 0x1ad5f10确认；其余尾项仍待运行时验证",
+        sourceNote = "国际服 0.35.6.433304，SV/CV 和 NetVersion 后五项与本版安装包及本机源码一致。",
     )
 
     fun staticFallback(server: ServerType): StaticProtocolFallback =
