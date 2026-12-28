@@ -1,0 +1,40 @@
+name: Publish login entry
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['dh/**', '.github/workflows/publish-dh.yml']
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: sky-package-site
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble the existing site and login entry
+        run: |
+          mkdir -p _site
+          git ls-files -z | python -c '
+          import sys,shutil,pathlib
+          for n in sys.stdin.buffer.read().decode().split("\0"):
+              if not n or n.startswith((".github/", "scripts/", "config/", "tests/")) or n in ("requirements.txt", "PACKAGE-UPDATES.md"): continue
+              p=pathlib.Path(n); dst=pathlib.Path("_site")/p
+              if p.is_file(): dst.parent.mkdir(parents=True,exist_ok=True); shutil.copyfile(p,dst)
+          '
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v4

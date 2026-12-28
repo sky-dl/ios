@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'"><title>账号登录</title><link rel="stylesheet" href="style.css"></head>
+<body><main><header><span class="logo">SKY</span><h1>账号登录</h1><p>单次执行 · 私有工作流</p></header>
+<details id="authorization" open><summary>GitHub 授权</summary><label>授权令牌<input id="github-token" type="password" autocomplete="off" placeholder="用于启动私有仓库工作流"></label><button id="connect" type="button">连接</button><small id="github-status">令牌仅保留在当前页面内存中，不保存到网站。</small></details>
+<form id="login"><label>登录方式<select id="provider"><option value="m4399">4399 账号密码</option><option value="netease">网易账号密码</option><option value="vivo">vivo 账号密码</option><option value="bilibili">哔哩哔哩账号密码</option><option value="json">登录凭据 JSON（各渠道）</option><option value="intl-key">国际服密钥</option></select></label>
+<div id="password-fields"><label>账号<input id="account" autocomplete="username" maxlength="256"></label><label>密码<input id="password" type="password" autocomplete="current-password" maxlength="512"></label></div>
+<label id="credential-field" hidden>登录凭据<textarea id="credential" rows="7" spellcheck="false" autocomplete="off"></textarea></label>
+<button id="submit" disabled>登录并保存</button><p class="hint">凭据加密写入 Cloudflare 数据库；成功后仅返回 AID 和创建时间。</p></form>
+<div id="status" role="status" aria-live="polite">等待授权</div><section id="result" hidden><dl><dt>AID</dt><dd id="aid"></dd><dt>创建时间</dt><dd id="created"></dd></dl></section>
+</main><script type="module" src="app.js"></script></body></html>
