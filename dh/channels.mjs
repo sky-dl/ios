@@ -33,6 +33,7 @@ export function normalizeLoginInput(raw){
   input.credential=value;
   let account=value;for(let n=0;n<5&&!account.uid&&!account.user&&!account.authinfo;n++)account=account.account||account.value||account.data||account.response||account;
   if(account.server==='International')input.server='International';
+  if(account.cnCredential?.platform==='ios'||account.cnCredential?.platform==='ad')input.platform=account.cnCredential.platform;
  }
  if(mode==='key'&&!String(raw.credential||'').trim())throw Error('请填写国际服登录密钥');
  if(mode==='oauth'&&(!oauthTypes.includes(raw.authType)||!raw.playerId||!raw.token))throw Error('请填写平台、玩家 ID 和 OAuth token');

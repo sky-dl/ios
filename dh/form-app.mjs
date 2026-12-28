@@ -9,7 +9,7 @@ $('oauth-type').replaceChildren(...oauthTypes.map(x=>option(x,x)));
 function layout(){
  const p=channels.find(x=>x.id===$('provider').value),mode=$('mode').value;
  $('account-field').hidden=!['password','sms'].includes(mode);$('password-field').hidden=mode!=='password';
- $('credential-field').hidden=!['json','key'].includes(mode);$('oauth-fields').hidden=mode!=='oauth';$('platform-field').hidden=!p?.ios;
+ $('credential-field').hidden=!['json','key'].includes(mode);$('oauth-fields').hidden=mode!=='oauth';$('platform-field').hidden=!p?.ios||mode==='json';
  $('account-label').textContent=mode==='sms'?'手机号':'账号';
  $('provider-note').textContent=p.note||'';$('provider-note').hidden=!p.note;
  $('submit').textContent=mode==='qr'?'生成二维码 / 授权页':mode==='sms'?'获取短信验证码':mode==='guest'?'创建游客并保存':'登录并保存';
@@ -28,7 +28,7 @@ $('access-form').addEventListener('submit',async event=>{
 });
 function createTask(input){
  const node=$('task-template').content.firstElementChild.cloneNode(true);$('tasks').prepend(node);
- node.querySelector('.task-title').textContent=channels.find(x=>x.id===input.provider).name+' · '+modeNames[input.mode];
+ node.querySelector('.task-title').textContent=channels.find(x=>x.id===input.provider).name+(input.server==='China'?' · '+(input.platform==='ios'?'苹果（ios）':'安卓（ad）'):'')+' · '+modeNames[input.mode];
  const state=node.querySelector('.task-status'),confirm=node.querySelector('.confirmation'),cancel=node.querySelector('.cancel-button');
  let timer;const task={node,key:null,id:input.requestId,api:client,active:true,confirm,fields:[],expiresAt:0,lastSha:''};
  task.message=(text,error=false)=>{state.textContent=text;state.dataset.error=String(error);};
