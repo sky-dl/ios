@@ -4,7 +4,7 @@ export const channels=[
  {id:'vivo',name:'vivo',server:'China',modes:['password','sms','qr','json']},
  {id:'bilibili',name:'哔哩哔哩',server:'China',modes:['password','sms','qr','json'],note:'游戏侧证书尚未补齐，授权成功后仍可能无法完成游戏登录。'},
  {id:'huawei',name:'华为',server:'China',modes:['qr','json']},
- {id:'honor',name:'荣耀',server:'China',modes:['qr','json'],note:'游戏侧证书尚未补齐，授权成功后仍可能无法完成游戏登录。'},
+ {id:'honor',name:'荣耀',server:'China',modes:['qr','json']},
  {id:'uc',name:'九游 UC',server:'China',modes:['qr','json']},
  {id:'myapp_qq',name:'应用宝 QQ',server:'China',modes:['qr','json']},
  {id:'myapp_wx',name:'应用宝微信',server:'China',modes:['qr','json']},

@@ -1,7 +1,16 @@
 import {channels,modeNames,oauthTypes,normalizeLoginInput} from './channels.mjs';
 import {unlockAuthorization,createGitHubClient,encryptLogin,openProgress,sendCommand,contentJson} from './transport.mjs';
+import {channelScope,cancelWhenSwitching} from './channel-view.mjs';
 const $=id=>document.getElementById(id),form=$('login');
 let config,client,entryPassword='';
+const tasks=new Set();
+function currentScope(){return channelScope({provider:$('provider').value,mode:$('mode').value,platform:form.elements.namedItem('platform').value});}
+function refreshChannel(){
+ const scope=currentScope();
+ for(const task of [...tasks]){if(cancelWhenSwitching(task,scope))task.cancel();else task.node.hidden=task.scope!==scope;}
+ for(const name of ['account','password','credential','token','playerId'])form.elements.namedItem(name).value='';
+ message(client?'请选择当前渠道的登录方式':'等待解锁');
+}
 const message=(text,error=false)=>{$('status').textContent=text;$('status').dataset.error=String(error);};
 const option=(value,text)=>{const o=document.createElement('option');o.value=value;o.textContent=text;return o;};
 $('provider').replaceChildren(...channels.map(x=>option(x.id,x.name)));
@@ -14,8 +23,8 @@ function layout(){
  $('provider-note').textContent=p.note||'';$('provider-note').hidden=!p.note;
  $('submit').textContent=mode==='qr'?'生成二维码 / 授权页':mode==='sms'?'获取短信验证码':mode==='guest'?'创建游客并保存':'登录并保存';
 }
-function selectProvider(){$('mode').replaceChildren(...channels.find(x=>x.id===$('provider').value).modes.map(x=>option(x,modeNames[x])));layout();}
-$('provider').addEventListener('change',selectProvider);$('mode').addEventListener('change',layout);selectProvider();
+function selectProvider(){const old=$('mode').value,modes=channels.find(x=>x.id===$('provider').value).modes;$('mode').replaceChildren(...modes.map(x=>option(x,modeNames[x])));if(modes.includes(old))$('mode').value=old;layout();}
+$('provider').addEventListener('change',()=>{selectProvider();refreshChannel();});$('mode').addEventListener('change',()=>{layout();refreshChannel();});form.elements.namedItem('platform').addEventListener('change',refreshChannel);selectProvider();
 try{config=await(await fetch('config.json',{cache:'no-store'})).json();}catch{message('页面配置加载失败，请刷新重试',true);}
 $('access-form').addEventListener('submit',async event=>{
  event.preventDefault();const button=$('connect');button.disabled=true;
@@ -23,17 +32,21 @@ $('access-form').addEventListener('submit',async event=>{
   const password=$('entry-password').value,token=await unlockAuthorization(password,config.authorization);
   const candidate=createGitHubClient(config.repository,token),repository=await candidate('');
   if(!repository?.private)throw Error('无法访问指定私有仓库，授权可能已经失效');
-  client=candidate;entryPassword=password;$('entry-password').value='';$('access-status').textContent='已解锁；授权只保留在当前页面。';$('authorization').open=false;$('submit').disabled=false;message('请选择渠道并提交表单');
+  client=candidate;entryPassword=password;$('entry-password').value='';$('access-status').textContent='已解锁；授权只保留在当前页面。';$('authorization').open=false;$('authorization').hidden=true;$('submit').disabled=false;message('请选择渠道并提交表单');
  }catch(error){message(error.message||'解锁失败',true);}finally{button.disabled=false;}
 });
 function createTask(input){
  const node=$('task-template').content.firstElementChild.cloneNode(true);$('tasks').prepend(node);
  node.querySelector('.task-title').textContent=channels.find(x=>x.id===input.provider).name+(input.server==='China'?' · '+(input.platform==='ios'?'苹果（ios）':'安卓（ad）'):'')+' · '+modeNames[input.mode];
  const state=node.querySelector('.task-status'),confirm=node.querySelector('.confirmation'),cancel=node.querySelector('.cancel-button');
- let timer;const task={node,key:null,id:input.requestId,api:client,active:true,confirm,fields:[],expiresAt:0,lastSha:''};
+ let timer;const task={node,key:null,id:input.requestId,api:client,active:true,confirm,fields:[],expiresAt:0,lastSha:'',scope:channelScope(input),stage:'queued',dispatching:false,cancelRequested:false,cancelSent:false};
+ tasks.add(task);node.hidden=task.scope!==currentScope();cancel.hidden=false;
  task.message=(text,error=false)=>{state.textContent=text;state.dataset.error=String(error);};
  task.finish=()=>{task.active=false;clearInterval(timer);confirm.hidden=true;cancel.hidden=true;node.querySelector('.qr-panel').hidden=true;};
+ task.sendCancellation=async()=>{if(!task.key||!task.dispatching||task.cancelSent)return;task.cancelSent=true;try{await sendCommand(task.api,task.key,task.id,{type:'cancel'});}catch(error){if(currentScope()===task.scope)message('取消请求未能确认：'+error.message,true);}};
+ task.cancel=()=>{if(task.cancelRequested)return;task.cancelRequested=true;task.finish();node.querySelector('.qr-image').removeAttribute('src');node.remove();tasks.delete(task);void task.sendCancellation();};
  task.progress=value=>{
+  if(!task.active)return;task.stage=value.status;
   task.message(value.message||({preparing:'正在准备登录…',game_login:'正在完成游戏登录…',saving:'正在加密保存凭据…'}[value.status]||'等待渠道确认…'));
   const image=node.querySelector('.qr-image'),link=node.querySelector('.authorization-link');
   if(value.qrImage?.startsWith('data:image/')){image.src=value.qrImage;image.hidden=false;}else image.hidden=true;
@@ -60,15 +73,17 @@ function createTask(input){
    for(const field of confirm.querySelectorAll('input,textarea'))field.value='';task.message('已提交，等待渠道确认…');
   }catch(error){task.message(error.message||'确认提交失败',true);}finally{button.disabled=false;}
  });
- cancel.addEventListener('click',async()=>{cancel.disabled=true;try{await sendCommand(task.api,task.key,task.id,{type:'cancel'});task.message('正在取消等待…');}catch(error){task.message(error.message,true);cancel.disabled=false;}});
+ cancel.addEventListener('click',task.cancel);
  return task;
 }
 async function monitor(task){
  const deadline=Date.now()+30*60000;
  try{
-  while(Date.now()<deadline){
+  while(task.active&&Date.now()<deadline){
    await new Promise(r=>setTimeout(r,4000));
+   if(!task.active)return;
    const [result,progress]=await Promise.all([task.api('/contents/account-pages/results/'+task.id+'.json'),task.api('/contents/account-pages/progress/'+task.id+'.json')]);
+   if(!task.active)return;
    if(result){
     const value=contentJson(result);task.finish();
     if(value.error){task.message((value.stage==='cancelled'?'已取消登录':value.error)+(value.stage?' · '+value.stage:'')+(value.upstreamStatus?' · HTTP '+value.upstreamStatus:''),true);return;}
@@ -79,7 +94,7 @@ async function monitor(task){
    }
    if(progress&&progress.sha!==task.lastSha){task.lastSha=progress.sha;task.progress(await openProgress(contentJson(progress),task.key,task.id));}
   }
-  throw Error('等待工作流结果超时，请先检查本次运行，避免重复提交。');
+  if(task.active)throw Error('等待工作流结果超时，请先检查本次运行，避免重复提交。');
  }catch(error){task.finish();task.message(error.message||'任务状态读取失败',true);}
 }
 form.addEventListener('submit',async event=>{
@@ -89,9 +104,12 @@ form.addEventListener('submit',async event=>{
   const input=normalizeLoginInput({...raw,requestId:crypto.randomUUID(),entryPassword});
   task=createTask(input);task.message('正在加密提交表单…');
   const encrypted=await encryptLogin(input,config.publicKey);task.key=encrypted.sessionKey;
+  if(task.cancelRequested)return;
+  task.dispatching=true;
   const result=await task.api('/actions/workflows/'+config.workflow+'/dispatches','POST',{ref:'main',inputs:{workflow:'dh-login',inputs_json:JSON.stringify(encrypted.envelope),site_url:location.origin+location.pathname}});
   if(result===null)throw Error('工作流不存在或授权范围不足');
   for(const name of ['password','credential','token'])form.elements.namedItem(name).value='';
+  if(task.cancelRequested){await task.sendCancellation();return;}
   task.message('工作流已提交，等待启动…');void monitor(task);message('已提交，可继续添加其他账号');
  }catch(error){if(task){task.finish();task.message(error.message,true);}else message(error.message,true);}finally{button.disabled=!client;}
 });
