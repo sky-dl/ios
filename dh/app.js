@@ -41,7 +41,7 @@ $('login').addEventListener('submit',async event=>{
    const value=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(file.content.replace(/\s/g,'')),c=>c.charCodeAt(0))));
    if(value.error)throw Error(`${value.error}${value.stage?' · '+value.stage:''}${value.upstreamStatus?' · HTTP '+value.upstreamStatus:''}`);
    if(!value.aid||!value.create_time)throw Error('登录结果缺少 AID 或创建时间');
-   $('aid').textContent=String(value.aid);$('created').textContent=new Date(Number(value.create_time)*1000).toLocaleString()+' ('+value.create_time+')';$('result').hidden=false;message('登录完成，凭据已加密保存');return;
+   $('aid').textContent=String(value.aid);$('created').textContent=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date(Number(value.create_time)*1000))+'（北京时间）';$('result').hidden=false;message('登录完成，凭据已加密保存');return;
   }
   throw Error('等待工作流结果超时，请先检查该次运行，避免重复提交。');
  }catch(e){message(e.message||'登录失败',true);}finally{busy=false;$('submit').disabled=!token;}
