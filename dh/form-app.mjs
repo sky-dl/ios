@@ -1,15 +1,18 @@
-import {channels,modeNames,oauthTypes,normalizeLoginInput} from './channels.mjs?v=2';
+import {connectLoginRealtime} from './realtime.mjs';
+import {channels,modeNames,oauthTypes,normalizeLoginInput} from './channels.mjs?v=20261229-vivo-sub1';
+import {normalizeVivoSubName} from './vivo-subaccount.mjs';
 import {unlockAuthorization,createGitHubClient,encryptLogin,openProgress,sendCommand,contentJson} from './transport.mjs';
-import {channelScope,cancelWhenClosing} from './channel-view.mjs?v=2';
+import {channelScope,cancelWhenClosing} from './channel-view.mjs?v=20261229-vivo-sub1';
 import {rememberedAccess} from './remember.mjs?v=2';
 const $=id=>document.getElementById(id),form=$('login');
 let config,client,entryPassword='';
 const tasks=new Set();
 const remembered=rememberedAccess();
-function currentScope(){return channelScope({provider:$('provider').value,mode:$('mode').value,platform:form.elements.namedItem('platform').value});}
+function currentScope(){return channelScope({provider:$('provider').value,mode:$('mode').value,platform:form.elements.namedItem('platform').value,vivoSubName:$('vivo-sub-name').value});}
 function refreshChannel(){
  closeResponses();
- for(const name of ['account','password','credential','token','playerId'])form.elements.namedItem(name).value='';
+ for(const name of ['account','password','credential','token','playerId','vivoSubName'])form.elements.namedItem(name).value='';
+ $('vivo-sub-name').setCustomValidity('');
  message(client?'请选择当前渠道的登录方式':'等待解锁');
 }
 function closeResponses(){
@@ -23,12 +26,29 @@ function layout(){
  const p=channels.find(x=>x.id===$('provider').value),mode=$('mode').value;
  $('account-field').hidden=!['password','sms'].includes(mode);$('password-field').hidden=mode!=='password';
  $('credential-field').hidden=!['json','key'].includes(mode);$('oauth-fields').hidden=mode!=='oauth';$('platform-field').hidden=!p?.ios||mode==='json';
+ $('vivo-sub-field').hidden=p?.id!=='vivo';$('vivo-sub-name').disabled=p?.id!=='vivo';
  $('account-label').textContent=mode==='sms'?'手机号':'账号';
  $('provider-note').textContent=p.note||'';$('provider-note').hidden=!p.note;
  $('submit').textContent=mode==='qr'?'生成二维码 / 授权页':mode==='sms'?'获取短信验证码':mode==='guest'?'创建游客并保存':'登录并保存';
 }
 function selectProvider(){const old=$('mode').value,modes=channels.find(x=>x.id===$('provider').value).modes;$('mode').replaceChildren(...modes.map(x=>option(x,modeNames[x])));if(modes.includes(old))$('mode').value=old;layout();}
 $('provider').addEventListener('change',()=>{selectProvider();refreshChannel();});$('mode').addEventListener('change',()=>{layout();refreshChannel();});form.elements.namedItem('platform').addEventListener('change',refreshChannel);selectProvider();
+const subName=$('vivo-sub-name');
+subName.addEventListener('beforeinput',event=>{
+ if(event.isComposing||!event.data)return;
+ const next=subName.value.slice(0,subName.selectionStart)+event.data+subName.value.slice(subName.selectionEnd);
+ if(/[\s\p{Cc}\p{Cf}]/u.test(event.data)||Array.from(next).length>10)event.preventDefault();
+});
+subName.addEventListener('paste',event=>{
+ const text=event.clipboardData?.getData('text')||'';
+ if(/[\s\p{Cc}\p{Cf}]/u.test(text)){
+  event.preventDefault();message('小号昵称不能包含空格、回车或不可见控制字符',true);
+ }
+});
+subName.addEventListener('input',()=>{
+ try{normalizeVivoSubName(subName.value);subName.setCustomValidity('');}catch(error){subName.setCustomValidity(error.message);}
+ closeResponses();
+});
 try{config=await(await fetch('config.json',{cache:'no-store'})).json();}catch{message('页面配置加载失败，请刷新重试',true);}
 async function connectPassword(password,save=true){
  const token=await unlockAuthorization(password,config.authorization),candidate=createGitHubClient(config.repository,token);
@@ -58,8 +78,8 @@ function createTask(input){
  tasks.add(task);node.hidden=task.scope!==currentScope();cancel.hidden=false;
  const startedAt=Date.now();task.text='';task.message=(text,error=false)=>{if(task.closed)return;task.text=text;state.textContent=text;state.dataset.error=String(error);};
  task.closeView=()=>{task.closed=true;clearInterval(timer);node.querySelector('.qr-image').removeAttribute('src');for(const field of confirm.querySelectorAll('input,textarea'))field.value='';node.remove();if(!task.active)tasks.delete(task);};
- task.finish=()=>{task.active=false;clearInterval(timer);confirm.hidden=true;cancel.hidden=true;node.querySelector('.qr-panel').hidden=true;const sms=node.querySelector('.manual-sms');if(sms)sms.hidden=true;if(task.closed)tasks.delete(task);};
- task.sendCancellation=async()=>{if(!task.key||!task.dispatching||task.cancelSent)return;task.cancelSent=true;try{await sendCommand(task.api,task.key,task.id,{type:'cancel'});}catch(error){if(!task.closed&&currentScope()===task.scope)message('取消请求未能确认：'+error.message,true);}};
+ task.finish=()=>{task.active=false;task.live?.close();clearInterval(timer);confirm.hidden=true;cancel.hidden=true;node.querySelector('.qr-panel').hidden=true;const sms=node.querySelector('.manual-sms');if(sms)sms.hidden=true;if(task.closed)tasks.delete(task);};
+ task.sendCancellation=async()=>{if(!task.key||!task.dispatching||task.cancelSent)return;task.cancelSent=true;try{await sendCommand(task.api,task.key,task.id,{type:'cancel'},config.realtimeUrl);}catch(error){if(!task.closed&&currentScope()===task.scope)message('取消请求未能确认：'+error.message,true);}};
  task.cancel=()=>{if(task.cancelRequested)return;task.cancelRequested=true;task.finish();task.closeView();tasks.delete(task);void task.sendCancellation();};
  task.progress=value=>{
   if(!task.active)return;task.stage=value.status;if(task.closed)return;
@@ -87,30 +107,32 @@ function createTask(input){
    if(type==='code'&&!String(values.code||'').trim())throw Error('请输入验证码');
    if(type==='callback'&&!String(values.callback||'').trim())throw Error('请输入授权回调');
    if(type==='continue'&&task.fields.includes('loginToken'))values.loginToken=String(values.loginToken||'');
-   await sendCommand(task.api,task.key,task.id,{type,...values});
+   await sendCommand(task.api,task.key,task.id,{type,...values},config.realtimeUrl);
    for(const field of confirm.querySelectorAll('input,textarea'))field.value='';task.message('已提交，等待渠道确认…');
   }catch(error){task.message(error.message||'确认提交失败',true);}finally{button.disabled=false;}
  });
  cancel.addEventListener('click',task.cancel);
  return task;
 }
-async function monitor(task){
- const deadline=Date.now()+30*60000;
- try{
-  while(task.active&&Date.now()<deadline){
-   await new Promise(r=>setTimeout(r,4000));
-   if(!task.active)return;
-   let result,progress;try{[result,progress]=await Promise.all([task.api('/contents/account-pages/results/'+task.id+'.json'),task.api('/contents/account-pages/progress/'+task.id+'.json')]);}
-   catch(error){if(error.retryable){if(task.active)task.message(error.message);continue;}throw error;}
-   if(!task.active)return;
-   if(result){
-    const value=contentJson(result);task.finish();
+function renderLoginResult(task,value){
+ if(!task.active)return;task.finish();
     if(value.error){if(value.stage==='cancelled'){task.node.remove();tasks.delete(task);return;}task.message(value.error+(value.stage?' · '+value.stage:'')+(value.protocolCode?' · '+value.protocolCode:'')+(value.upstreamStatus?' · HTTP '+value.upstreamStatus:'')+(value.message?'\n'+value.message:''),true);return;}
     if(!value.aid)throw Error('登录结果缺少 AID');
     task.node.querySelector('.result-aid').textContent=String(value.aid);
     task.node.querySelector('.result-created').textContent=value.create_time?new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date(Number(value.create_time)*1000))+'（北京时间）':'服务器未返回';
     task.node.querySelector('.task-result').hidden=false;task.message('登录完成，凭据已加密保存');return;
    }
+async function monitor(task){
+ task.live=connectLoginRealtime({url:config.realtimeUrl,key:task.key,id:task.id,open:openProgress,onProgress:value=>task.progress(value),onResult:value=>renderLoginResult(task,value)});
+ const deadline=Date.now()+30*60000;
+ try{
+  while(task.active&&Date.now()<deadline){
+   await new Promise(r=>setTimeout(r,task.live?.connected?12000:2000));
+   if(!task.active)return;
+   let result,progress;try{[result,progress]=await Promise.all([task.api('/contents/account-pages/results/'+task.id+'.json'),task.api('/contents/account-pages/progress/'+task.id+'.json')]);}
+   catch(error){if(error.retryable){if(task.active)task.message(error.message);continue;}throw error;}
+   if(!task.active)return;
+   if(result){renderLoginResult(task,contentJson(result));return;}
    if(progress&&progress.sha!==task.lastSha){task.lastSha=progress.sha;task.progress(await openProgress(contentJson(progress),task.key,task.id));}
   }
   if(task.active)throw Error('等待工作流结果超时，请先检查本次运行，避免重复提交。');

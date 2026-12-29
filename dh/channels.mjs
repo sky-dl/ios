@@ -1,3 +1,4 @@
+import {normalizeVivoSubName} from './vivo-subaccount.mjs';
 export const channels=[
  {id:'netease',name:'网易',server:'China',modes:['password','sms','qr','json'],ios:true},
  {id:'vivo',name:'vivo',server:'China',modes:['password','sms','qr','json']},
@@ -20,6 +21,7 @@ export function normalizeLoginInput(raw){
  if(!entry)throw Error('请选择支持的渠道');
  const mode=String(raw.mode||entry.modes[0]);if(!entry.modes.includes(mode))throw Error('该渠道不支持所选登录方式');
  const input={...raw,provider,mode,server:entry.server,platform:entry.ios&&raw.platform==='ios'?'ios':'ad'};
+ if(provider==='vivo')input.vivoSubName=normalizeVivoSubName(raw.vivoSubName);else delete input.vivoSubName;
  if(mode==='password'&&(!String(raw.account||'').trim()||typeof raw.password!=='string'||!raw.password))throw Error('请填写账号和密码');
  if(mode==='sms'&&!String(raw.account||'').trim())throw Error('请填写手机号');
  if(mode==='password'||mode==='sms')input.account=String(raw.account).trim();

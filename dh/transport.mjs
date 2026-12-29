@@ -1,3 +1,4 @@
+import {sendLiveCommand} from './realtime.mjs';
 const encoder=new TextEncoder(),decoder=new TextDecoder();
 export const encode64=bytes=>{let text='';for(const b of new Uint8Array(bytes))text+=String.fromCharCode(b);return btoa(text);};
 export const decode64=text=>Uint8Array.from(atob(text.replace(/\s/g,'')),x=>x.charCodeAt(0));
@@ -32,15 +33,17 @@ export async function encryptLogin(input,publicKey){
  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},sessionKey,raw);
  return {sessionKey,envelope:{request_id:input.requestId,key:encode64(wrapped),iv:encode64(iv),data:encode64(data)}};
 }
-export async function openProgress(box,key,id){
- return JSON.parse(decoder.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:decode64(box.iv),additionalData:encoder.encode('dh:progress:'+id)},key,decode64(box.data))));
+export async function openProgress(box,key,id,direction='progress'){
+ return JSON.parse(decoder.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:decode64(box.iv),additionalData:encoder.encode('dh:'+direction+':'+id)},key,decode64(box.data))));
 }
-export async function sendCommand(api,key,id,value){
+export async function sendCommand(api,key,id,value,realtimeUrl){
  const commandId=crypto.randomUUID(),iv=crypto.getRandomValues(new Uint8Array(12));
  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:encoder.encode('dh:command:'+id+':'+commandId)},key,encoder.encode(JSON.stringify({...value,requestId:id,commandId})));
+ const box={commandId,iv:encode64(iv),data:encode64(data)};
+ if(await sendLiveCommand(realtimeUrl,key,id,box))return;
  const path='/contents/account-pages/inbox/'+id+'.json';
  for(let attempt=0;attempt<4;attempt++){
-  const old=await api(path),box={commandId,iv:encode64(iv),data:encode64(data)};
+  const old=await api(path);
   try{return await api(path,'PUT',{message:'Submit encrypted login confirmation',content:encode64(encoder.encode(JSON.stringify(box))),branch:'main',...(old?.sha?{sha:old.sha}:{})});}
   catch(error){if(error.status!==409||attempt===3)throw error;}
  }
