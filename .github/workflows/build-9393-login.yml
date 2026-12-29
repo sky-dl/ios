@@ -138,6 +138,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: python3 android-local/check-9393-runtime.py
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: Login9393-debug
           path: ${{ runner.temp }}/sky-9393-build/app/outputs/apk/debug/
