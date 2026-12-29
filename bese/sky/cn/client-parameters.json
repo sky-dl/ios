@@ -2,50 +2,37 @@
   "schema_version": 1,
   "version": {
     "package": "com.netease.sky",
-    "version": "0.17.0",
-    "version_code": "431999",
-    "manifest_sha256": "8ca8804945ff7c094d6c39b724e9a6e35e80c41f27b95e83842e0d50129fdc03",
+    "version": "0.17.1",
+    "version_code": "433999",
+    "manifest_sha256": "a97ac127cf268279ceccb5d2a16328c5b196aa3836e2ea90d76b5030e76cc872",
     "region": "cn",
-    "apk_bytes": 2029251001,
-    "package_entries_sha256": "f6f29ee04dbcf13f55a94bd390c3233e96160b914bfb3f8cfa2f1c65bf03ef57",
+    "apk_bytes": 2035162616,
+    "package_entries_sha256": "82dd4bd0f262997013fba046cdcd6b7ec74beafcef20c2d9e7442a2aa162384d",
     "protocol_source_sha256": "99971e3383ea519fd1ca8ec8064311854934ed7729f72aec457f7694c46cb8f5",
     "inspector_revision": 2,
     "inspector_sha256": "a22f4221f5032ee6fcc3aafc6357ab389b662dc8389c74e6e065594c0bde83be",
-    "download_url": "https://ma75.gdl.netease.com/Sky-Gold-0.17.0-431999-obt_78149_netease_unisec_minify_e239b88c6dd080154013f2dd9c95c599.apk?key1=b66da05859c1bc9c6affc049fd861521&key2=6b32a0bb",
-    "generated_at": "2026-12-28T05:48:58+00:00",
-    "bytes_fetched": 195291581
+    "download_url": "https://ma75.gdl.netease.com/Sky-Gold-0.17.1-433999-obt_79437_netease_unisec_minify_7cd7ff344bbda1a6dd4ab19b36292ddf.apk?key1=47a11169f0f93c1ab5de0cd93f357d01&key2=6b34e002",
+    "generated_at": "2026-12-29T22:43:00+00:00",
+    "bytes_fetched": 189668860
   },
   "build_config": {
     "region": "cn",
     "package": "com.netease.sky",
-    "version": "0.17.0",
-    "version_code": "431999",
-    "generated_at": "2026-12-28T05:48:58+00:00",
-    "package_entries_sha256": "f6f29ee04dbcf13f55a94bd390c3233e96160b914bfb3f8cfa2f1c65bf03ef57",
-    "APPLICATION_ID": "com.tgc.sky.android",
-    "SKY_BUILD_ACCESS_KEY": "1743442606-5ea5c991fb897ec0e2aaf5b49ceb652d83e6360282d7c50b71f71afb61b0aa81",
-    "SKY_VERSION": "0.17.0",
-    "VERSION_CODE": 431999,
-    "VERSION_NAME": "0.17.0",
-    "SKY_BRANCH_NAME": "Live",
-    "SKY_STAGE_NAME": "Live",
-    "SKY_SERVER_HOSTNAME": "live.radiance.thatgamecompany.com",
-    "PLATFORM": "android",
-    "dex": "assets/_ntcfgss3.dat",
-    "dex_sha256": "8ae2b9279f0f17310aa3950f7013815da8404bf03028e7685384852338e0a9f9",
-    "source_entries": [
-      "assets/_ntcfgss3.dat"
-    ],
-    "status": "retained_same_package",
-    "source": "previous identical package fingerprint"
+    "version": "0.17.1",
+    "version_code": "433999",
+    "generated_at": "2026-12-29T22:43:00+00:00",
+    "package_entries_sha256": "82dd4bd0f262997013fba046cdcd6b7ec74beafcef20c2d9e7442a2aa162384d",
+    "status": "unavailable_in_public_entries",
+    "SKY_BUILD_ACCESS_KEY": null,
+    "source": "no plain BuildConfig; encoded entries were not processed"
   },
   "map_hashes": {
     "region": "cn",
     "package": "com.netease.sky",
-    "version": "0.17.0",
-    "version_code": "431999",
-    "generated_at": "2026-12-28T05:48:58+00:00",
-    "package_entries_sha256": "f6f29ee04dbcf13f55a94bd390c3233e96160b914bfb3f8cfa2f1c65bf03ef57",
+    "version": "0.17.1",
+    "version_code": "433999",
+    "generated_at": "2026-12-29T22:43:00+00:00",
+    "package_entries_sha256": "82dd4bd0f262997013fba046cdcd6b7ec74beafcef20c2d9e7442a2aa162384d",
     "algorithm": "TGCL-record-type-order-signed-FNV1a32-xorfold16",
     "patch_entries": [],
     "live_server_verified": false,
@@ -85,12 +72,12 @@
       },
       {
         "status": "base_resource_hash",
-        "records": 12781,
-        "hash32": 2066163811,
-        "short_hash": 21316,
+        "records": 12830,
+        "hash32": 1542988870,
+        "short_hash": 32702,
         "scene": "CandleSpace",
         "level_id": 3526133726,
-        "source_sha256": "cfc8486732c92a9334116fb20ef9f7b8ade900eb43ce591cfc0af63766a3ab7f",
+        "source_sha256": "bb7cc1d7d067acc564a5f1d3cb8776e75a327bdfed5a690044964dea70cce3c9",
         "entry": "assets/Data/Levels/CandleSpace/Objects.level.bin",
         "live_server_verified": false
       },
@@ -123,7 +110,7 @@
         "short_hash": 62677,
         "scene": "Dawn",
         "level_id": 1649439303,
-        "source_sha256": "35a9e05f0e48dc42ccbf86bebbb624e411b3b712dfd0a4e35632c3d7ab3c279e",
+        "source_sha256": "d709109b957fa3dafd526e2fa11c8c72b7b94054715fb51717d96945905c7c07",
         "entry": "assets/Data/Levels/Dawn/Objects.level.bin",
         "live_server_verified": false
       },
@@ -250,12 +237,12 @@
       },
       {
         "status": "base_resource_hash",
-        "records": 4000,
-        "hash32": 4034432009,
-        "short_hash": 31857,
+        "records": 3996,
+        "hash32": 3945476693,
+        "short_hash": 55678,
         "scene": "DuskMid",
         "level_id": 1597085778,
-        "source_sha256": "7900688e83257c2c95892c9033818f844d53e5b814508f40fcb9a9e591c2f30c",
+        "source_sha256": "87b7384348990a3ab1c45c41ea5285b46de4ab4a8be05ccd14574d2d4ecc2a1f",
         "entry": "assets/Data/Levels/DuskMid/Objects.level.bin",
         "live_server_verified": false
       },
@@ -310,7 +297,7 @@
         "short_hash": 30290,
         "scene": "Dusk_CrabField",
         "level_id": 2650921869,
-        "source_sha256": "2ad0a9d6e277064f1a913b2c225897cefaeb4a58b1d2eaf41dab3577c8e2989c",
+        "source_sha256": "bc47ebcd42405ad88708ba5ccb2c01b074300684d0b30da7f75d65f9c234bbf2",
         "entry": "assets/Data/Levels/Dusk_CrabField/Objects.level.bin",
         "live_server_verified": false
       },
@@ -327,12 +314,12 @@
       },
       {
         "status": "base_resource_hash",
-        "records": 7138,
-        "hash32": 2006904887,
-        "short_hash": 34729,
+        "records": 7326,
+        "hash32": 1449764026,
+        "short_hash": 62163,
         "scene": "Dusk_PearlIsland",
         "level_id": 607516458,
-        "source_sha256": "1d44e08ce07f54d8ac84394bd5bfbc7a108ead81094bbceec556b036462c6506",
+        "source_sha256": "528946fb18326f53a085a7db74a1e695d3338b585edbdd28e1dcb26fd8764cae",
         "entry": "assets/Data/Levels/Dusk_PearlIsland/Objects.level.bin",
         "live_server_verified": false
       },
@@ -349,12 +336,12 @@
       },
       {
         "status": "base_resource_hash",
-        "records": 10417,
-        "hash32": 2045760372,
-        "short_hash": 43675,
+        "records": 10413,
+        "hash32": 2935800570,
+        "short_hash": 27654,
         "scene": "Dusk_Triangle",
         "level_id": 4070111637,
-        "source_sha256": "e79430868f43525c5826ae2f006d4479bc10e73e1df3c5c98e1aee3db1f3f358",
+        "source_sha256": "d28e82476318709c35be1ad0e737f490d7832e42e835aac795aa9a612b7406cd",
         "entry": "assets/Data/Levels/Dusk_Triangle/Objects.level.bin",
         "live_server_verified": false
       },
@@ -442,7 +429,7 @@
         "short_hash": 61432,
         "scene": "Event_Cinema",
         "level_id": 417578099,
-        "source_sha256": "aeb6f97acc4c7d2f824abdbb8e1782678222d7c1bc3de115584b29b0e9a1ea7f",
+        "source_sha256": "57232c7d45ec260a5f53db59a104334f8c881ac4a3417178e87bf95f36291bdc",
         "entry": "assets/Data/Levels/Event_Cinema/Objects.level.bin",
         "live_server_verified": false
       },
@@ -453,7 +440,7 @@
         "short_hash": 41596,
         "scene": "Event_DaysOfMischief",
         "level_id": 3082753918,
-        "source_sha256": "5029ed74916bad700b604d215483a1fc6ce1b3e7a6bf5c8c7912d60715490a88",
+        "source_sha256": "a72f2a5c973ce27ba39ab5c661baea36f61ec7a14f5613cfa78377a72515c405",
         "entry": "assets/Data/Levels/Event_DaysOfMischief/Objects.level.bin",
         "live_server_verified": false
       },
@@ -464,7 +451,7 @@
         "short_hash": 10763,
         "scene": "Event_DaysOfMischief_Escape",
         "level_id": 2418094228,
-        "source_sha256": "336f79c8325f162f112e002bd39ac360b9934dd7333ff400fe78214bb2e87b2f",
+        "source_sha256": "e8585de0ed1b1b18eb6f93940509d50c60a38d280b5d4ba40e06cc73e5614007",
         "entry": "assets/Data/Levels/Event_DaysOfMischief_Escape/Objects.level.bin",
         "live_server_verified": false
       },
@@ -492,12 +479,12 @@
       },
       {
         "status": "base_resource_hash",
-        "records": 7744,
-        "hash32": 1740944913,
-        "short_hash": 53717,
+        "records": 10658,
+        "hash32": 2069838959,
+        "short_hash": 18224,
         "scene": "Event_Personality",
         "level_id": 2920756220,
-        "source_sha256": "0e24f6f00a2b7bac04c78ed07b1e4dd27fb6f6117f74805e38e239351f27e734",
+        "source_sha256": "de0921ac83992007a24e865196f10dce32f067e1991cc64cdc58adcbb83c1da7",
         "entry": "assets/Data/Levels/Event_Personality/Objects.level.bin",
         "live_server_verified": false
       },
@@ -514,12 +501,12 @@
       },
       {
         "status": "base_resource_hash",
-        "records": 30477,
-        "hash32": 3991064806,
-        "short_hash": 15620,
+        "records": 30055,
+        "hash32": 3378271328,
+        "short_hash": 40252,
         "scene": "MainStreet",
         "level_id": 1509719447,
-        "source_sha256": "0b1d3b4c6d79b624b771d6cf62a1c50a7333387e921a212885ea9e819b968b90",
+        "source_sha256": "496fc9f6ce76ba4854809adbdc46567e8f5e9045372ea75d741aaa30d04b670a",
         "entry": "assets/Data/Levels/MainStreet/Objects.level.bin",
         "live_server_verified": false
       },
@@ -552,7 +539,7 @@
         "short_hash": 17330,
         "scene": "MainStreet_Cafe",
         "level_id": 1444818677,
-        "source_sha256": "8975c46120b7edfec2c8683810c0cf0ae2cd4c7ab3748370abc626015345d3f4",
+        "source_sha256": "ec0cd496ce609869d75586628ae9d2d21a15aecd0b9d4048bdd24a3caf472e76",
         "entry": "assets/Data/Levels/MainStreet_Cafe/Objects.level.bin",
         "live_server_verified": false
       },
@@ -563,7 +550,7 @@
         "short_hash": 7539,
         "scene": "MainStreet_Cafe_Wonderland",
         "level_id": 1104763408,
-        "source_sha256": "6249f4957644bb1c67fb595a91504018e8aeeafc289bae130b61c9f544d98a43",
+        "source_sha256": "f906603412c2f6eccc1eb037f4d096c09a43718615c5b2a37a838aac97e87c56",
         "entry": "assets/Data/Levels/MainStreet_Cafe_Wonderland/Objects.level.bin",
         "live_server_verified": false
       },
@@ -662,18 +649,18 @@
         "short_hash": 26135,
         "scene": "Night",
         "level_id": 2358907137,
-        "source_sha256": "ff355ffcf71495f1af8828f4fef9a56b41ebed8b1ca1f7aa87c1c169de2a852d",
+        "source_sha256": "eb09c61f6ade4c9e8ad3d537ca0de0fa368dfa88778bce612142dbd15ebae067",
         "entry": "assets/Data/Levels/Night/Objects.level.bin",
         "live_server_verified": false
       },
       {
         "status": "base_resource_hash",
-        "records": 4225,
-        "hash32": 405248484,
-        "short_hash": 33219,
+        "records": 4221,
+        "hash32": 517456860,
+        "short_hash": 56587,
         "scene": "Night2",
         "level_id": 2307461961,
-        "source_sha256": "e058979635c7806b95f94c760a9d7d48c9c753fd3ea5ce3697d03c7b12714b07",
+        "source_sha256": "bb845a30ef660f85751060433f814d56a9a875267d51575b389be3a9b09e340e",
         "entry": "assets/Data/Levels/Night2/Objects.level.bin",
         "live_server_verified": false
       },
@@ -695,7 +682,7 @@
         "short_hash": 51391,
         "scene": "NightDesert",
         "level_id": 2060214456,
-        "source_sha256": "3a3d904d640ed6c5fb9c6064bb0e56077ccd1fa0488e646a29e8a215c23d1996",
+        "source_sha256": "4856a410209afddb72276bf70ddc2159a68eccbccf9e79a93235cc62467831c5",
         "entry": "assets/Data/Levels/NightDesert/Objects.level.bin",
         "live_server_verified": false
       },
@@ -706,7 +693,7 @@
         "short_hash": 37653,
         "scene": "NightDesert_Beach",
         "level_id": 3051518728,
-        "source_sha256": "94f02de98f8c6f1533189c85ee25a8642f2c179da4d514b189bf925722ffd150",
+        "source_sha256": "9f6420f521330d60619b8de9c6a1ad536daa21cf75962f8827fefd829cbe6fb5",
         "entry": "assets/Data/Levels/NightDesert_Beach/Objects.level.bin",
         "live_server_verified": false
       },
@@ -750,7 +737,7 @@
         "short_hash": 27680,
         "scene": "Night_GO_Farm",
         "level_id": 2611321369,
-        "source_sha256": "7ebeedb4d4691557c178f4871a7ef18cef6b19b4ad8397f54c532ae815c51ffc",
+        "source_sha256": "831f7271b85ce262b8b05e55b2d7f4c6aae28b95ffa02564d7e2358e89549c3e",
         "entry": "assets/Data/Levels/Night_GO_Farm/Objects.level.bin",
         "live_server_verified": false
       },
@@ -772,7 +759,7 @@
         "short_hash": 46138,
         "scene": "Night_GO_Gallery",
         "level_id": 98108829,
-        "source_sha256": "f37e24ceeff1788512314b770a6c63ec2ddbee1705316a13b26fb509ca39a475",
+        "source_sha256": "0021f126d551539052e7d0e56f1af25886ebccca7faaeec0ce65a63dc8ed9871",
         "entry": "assets/Data/Levels/Night_GO_Gallery/Objects.level.bin",
         "live_server_verified": false
       },
@@ -827,7 +814,7 @@
         "short_hash": 46832,
         "scene": "Night_InfiniteDesert",
         "level_id": 214074919,
-        "source_sha256": "3f45216d9c85a9ffaa36c85fd55395be7795b1dc951130a5af1de4efe9482894",
+        "source_sha256": "73b90b4a7a019451df0177eb37fa055b8a97490a9860fd239abae90096e69baf",
         "entry": "assets/Data/Levels/Night_InfiniteDesert/Objects.level.bin",
         "live_server_verified": false
       },
@@ -844,23 +831,23 @@
       },
       {
         "status": "base_resource_hash",
-        "records": 7476,
-        "hash32": 3858803266,
-        "short_hash": 19522,
+        "records": 7486,
+        "hash32": 3741779868,
+        "short_hash": 55451,
         "scene": "Night_Jumble",
         "level_id": 4182564783,
-        "source_sha256": "539fa50d16b0cc14180b1a06922a9397b3af1f70f3ecc8b5fca914dccc39938b",
+        "source_sha256": "076704e315bd25843f9e5d23f5c058beac1f2273428b0dee6994104fd446204b",
         "entry": "assets/Data/Levels/Night_Jumble/Objects.level.bin",
         "live_server_verified": false
       },
       {
         "status": "base_resource_hash",
-        "records": 15722,
-        "hash32": 1580954184,
-        "short_hash": 11379,
+        "records": 15718,
+        "hash32": 3716645006,
+        "short_hash": 23817,
         "scene": "Night_PaintedWorld",
         "level_id": 1694829989,
-        "source_sha256": "5db7e3869fe49de153b85ec231d1287480f94298e9e8b3ea290aeb489b9fb711",
+        "source_sha256": "818f514c8a483344bbbee0520e90c11e820aa6d5ab146ea036e63095b741146c",
         "entry": "assets/Data/Levels/Night_PaintedWorld/Objects.level.bin",
         "live_server_verified": false
       },
@@ -893,7 +880,7 @@
         "short_hash": 40183,
         "scene": "Night_ValleyForest",
         "level_id": 1801452336,
-        "source_sha256": "2393463ca6e7f374c94150c7ee358089791c5a7af7eb6b80c2cd432e2cc7586b",
+        "source_sha256": "bd883abd0d4a270fa5c9efb184508ffbfa157273321b47130ae159cbc6002a19",
         "entry": "assets/Data/Levels/Night_ValleyForest/Objects.level.bin",
         "live_server_verified": false
       },
@@ -904,7 +891,7 @@
         "short_hash": 43215,
         "scene": "Night_ValleyHouse",
         "level_id": 217257707,
-        "source_sha256": "1ed54977e3c83ee066fd481b6a1a5fa69854f48791e04c118960e6ed22c6deed",
+        "source_sha256": "afc8c6afa76f18e524c98bc9e1fcbeb09c62850c281b9eae05fa1be52eccfdae",
         "entry": "assets/Data/Levels/Night_ValleyHouse/Objects.level.bin",
         "live_server_verified": false
       },
@@ -987,23 +974,23 @@
       },
       {
         "status": "base_resource_hash",
-        "records": 20491,
-        "hash32": 658172643,
-        "short_hash": 52697,
+        "records": 20487,
+        "hash32": 3167592533,
+        "short_hash": 7320,
         "scene": "Prairie_Island",
         "level_id": 3057325709,
-        "source_sha256": "96dc0437a4acfe155983a0ee7c5bb0381007a953dff51dc64fb2731c8c038300",
+        "source_sha256": "10912a82b81ada9b4e5054251ed072d16352e1bc1594d00a59e86adcba221357",
         "entry": "assets/Data/Levels/Prairie_Island/Objects.level.bin",
         "live_server_verified": false
       },
       {
         "status": "base_resource_hash",
-        "records": 4647,
-        "hash32": 2788886601,
-        "short_hash": 44658,
+        "records": 4643,
+        "hash32": 1390323661,
+        "short_hash": 62739,
         "scene": "Prairie_NestAndKeeper",
         "level_id": 312004957,
-        "source_sha256": "384ad4313da2e1a5672a9d6412c7e1a437bcda92a82855bc1500586c7de27104",
+        "source_sha256": "44d36dcb2e26c392e5191a3d7d1fcf71055909de517efcfd047fd6120dfbe0e4",
         "entry": "assets/Data/Levels/Prairie_NestAndKeeper/Objects.level.bin",
         "live_server_verified": false
       },
@@ -1014,7 +1001,7 @@
         "short_hash": 9697,
         "scene": "Prairie_Village",
         "level_id": 2350532176,
-        "source_sha256": "c699a87b87904f63ac442605889e68d202433231d5892a4f1229d1b2e3403269",
+        "source_sha256": "75bde0b0c96a47bdf70e6d1b1628cfc35ed405533c2a6f515a94e83ef6682f85",
         "entry": "assets/Data/Levels/Prairie_Village/Objects.level.bin",
         "live_server_verified": false
       },
@@ -1025,18 +1012,18 @@
         "short_hash": 23300,
         "scene": "Prairie_WildLifePark",
         "level_id": 3429122502,
-        "source_sha256": "110454e9a4a3b72b55cd3cec083ce6759f5bb39dd26493bc8e3a7a76f05416d3",
+        "source_sha256": "b3c58b060bce5f721d2cdd9884a74a5ff64a4a6329e5962d7a6bdcc2a22bb8e7",
         "entry": "assets/Data/Levels/Prairie_WildLifePark/Objects.level.bin",
         "live_server_verified": false
       },
       {
         "status": "base_resource_hash",
-        "records": 7920,
-        "hash32": 3071171301,
-        "short_hash": 60907,
+        "records": 7916,
+        "hash32": 1878308233,
+        "short_hash": 55933,
         "scene": "Rain",
         "level_id": 164626931,
-        "source_sha256": "da45a3d8025be09934ed7fa3637f8486e9906f05b619558f7895d99e26a888ac",
+        "source_sha256": "1c97193a953a6d40219f183215b88bce59a4bb3273020c0c8253630dece930ca",
         "entry": "assets/Data/Levels/Rain/Objects.level.bin",
         "live_server_verified": false
       },
@@ -1058,7 +1045,7 @@
         "short_hash": 24827,
         "scene": "RainForest",
         "level_id": 2839585646,
-        "source_sha256": "8c1c25e6bb0d0c518a3a7ef2ac5d8c2f8cfbcfb05e1f325293eb976afbfa1a05",
+        "source_sha256": "0060a4679312063deab94a7f4703974c56cbc4177c5602d30da5ebd5205c02c7",
         "entry": "assets/Data/Levels/RainForest/Objects.level.bin",
         "live_server_verified": false
       },
@@ -1075,12 +1062,12 @@
       },
       {
         "status": "base_resource_hash",
-        "records": 12603,
-        "hash32": 218551685,
-        "short_hash": 55427,
+        "records": 12599,
+        "hash32": 2404573983,
+        "short_hash": 27725,
         "scene": "RainShelter",
         "level_id": 2720691892,
-        "source_sha256": "7971581f915b0038be45129fe4443a15e106682da672d56ef44a30cb843818f5",
+        "source_sha256": "e44afaeef299fd5b48b1bbefb0c833b4867ecf6b9ee3e4545bbcf9572d45c45c",
         "entry": "assets/Data/Levels/RainShelter/Objects.level.bin",
         "live_server_verified": false
       },
@@ -1102,7 +1089,7 @@
         "short_hash": 26752,
         "scene": "Rain_BlueBirdTheater",
         "level_id": 3730271824,
-        "source_sha256": "054788b535f0e69497f40e3f354505fd236badae1facb191c00112a4160a929c",
+        "source_sha256": "e34a1ffbd026bad95a40d52df7de77902d405a4eff992fb8bfb33f0cd01c2994",
         "entry": "assets/Data/Levels/Rain_BlueBirdTheater/Objects.level.bin",
         "live_server_verified": false
       },
@@ -1113,7 +1100,7 @@
         "short_hash": 32759,
         "scene": "Rain_Cave",
         "level_id": 4133595729,
-        "source_sha256": "66099a6d8809a254f473fd6d0a4a0056866375522f5d181cb8bc9ffbaae4a8a9",
+        "source_sha256": "98d78a9b51f38fdf2078b22feb560962d820311e3f6fe2b540af81f678831006",
         "entry": "assets/Data/Levels/Rain_Cave/Objects.level.bin",
         "live_server_verified": false
       },
@@ -1135,7 +1122,7 @@
         "short_hash": 52489,
         "scene": "Skyway",
         "level_id": 2081768701,
-        "source_sha256": "a1b32f11bee326877ddc36dc6394159134a1255d8719f389215940b0f793d130",
+        "source_sha256": "0fd3f80a0ce3a40f5291dcf51fda7970ac7207369d531b5ab070f6fb558a2462",
         "entry": "assets/Data/Levels/Skyway/Objects.level.bin",
         "live_server_verified": false
       },
@@ -1196,12 +1183,12 @@
       },
       {
         "status": "base_resource_hash",
-        "records": 18394,
-        "hash32": 4258165910,
-        "short_hash": 35160,
+        "records": 20807,
+        "hash32": 886139631,
+        "short_hash": 24126,
         "scene": "SunsetColosseum",
         "level_id": 263580627,
-        "source_sha256": "a57d9f59dde6609ccbe09067e2aaa33e09ce5b6def03108c6885c8217ba6b073",
+        "source_sha256": "c0391b7f1b3014012ded581907f30806074a85fe7368c98d9a0ebddab31124a5",
         "entry": "assets/Data/Levels/SunsetColosseum/Objects.level.bin",
         "live_server_verified": false
       },
@@ -1245,7 +1232,7 @@
         "short_hash": 18671,
         "scene": "SunsetVillage",
         "level_id": 1759178769,
-        "source_sha256": "ed54c4c76a58becab3bf225feef2ced7f0dab6edc80a5e435db1e6a3cc1cbb19",
+        "source_sha256": "f5ec5aadfe22269d42b6efed7f7a5a112ea77f9f699f9134ca90905aae4b64fb",
         "entry": "assets/Data/Levels/SunsetVillage/Objects.level.bin",
         "live_server_verified": false
       },
@@ -1256,7 +1243,7 @@
         "short_hash": 47637,
         "scene": "SunsetVillage_Feast",
         "level_id": 194602929,
-        "source_sha256": "0a9bddb917e5b14f7434eb7f3c147d533332bc932b3cff2f7574f6659d510bd6",
+        "source_sha256": "a59234509a004629044f9ef0c51369872e679e5e2e68f0d6daff67b986143d69",
         "entry": "assets/Data/Levels/SunsetVillage_Feast/Objects.level.bin",
         "live_server_verified": false
       },
@@ -1311,7 +1298,7 @@
         "short_hash": 37221,
         "scene": "Sunset_YetiPark",
         "level_id": 649101397,
-        "source_sha256": "6d781fe390bf4b4aa63a600d76b309f9556d0468ca852d43a1bb7573633da337",
+        "source_sha256": "4724911cd3ed77e534492af9dc4163f83e112f1d7686072a8a8825a1f2eb1aa5",
         "entry": "assets/Data/Levels/Sunset_YetiPark/Objects.level.bin",
         "live_server_verified": false
       },
@@ -1322,7 +1309,7 @@
         "short_hash": 41245,
         "scene": "TGCOffice",
         "level_id": 295816905,
-        "source_sha256": "e404b72b11b8134ef7149d8438ac0ae66fd1ae1147e1f2ce126da8f71447486c",
+        "source_sha256": "5e5397b971abc5bfe94d48d89048b2a192867fd516d6b419dd67a91aba82cef6",
         "entry": "assets/Data/Levels/TGCOffice/Objects.level.bin",
         "live_server_verified": false
       },
@@ -1333,7 +1320,7 @@
         "short_hash": 10709,
         "scene": "UndergroundOffice",
         "level_id": 3493360294,
-        "source_sha256": "8da9dbdfcc2457498d1ddf357b6e30369de588f6b5852956e9c494b3eb586565",
+        "source_sha256": "c05d9ed4f3af3487cc745b0f082cbcbbac47e42dcca404d32cf35360c86a8333",
         "entry": "assets/Data/Levels/UndergroundOffice/Objects.level.bin",
         "live_server_verified": false
       },
@@ -1366,23 +1353,23 @@
   "netversion": {
     "region": "cn",
     "package": "com.netease.sky",
-    "version": "0.17.0",
-    "version_code": "431999",
-    "generated_at": "2026-12-28T05:48:58+00:00",
-    "package_entries_sha256": "f6f29ee04dbcf13f55a94bd390c3233e96160b914bfb3f8cfa2f1c65bf03ef57",
+    "version": "0.17.1",
+    "version_code": "433999",
+    "generated_at": "2026-12-29T22:43:00+00:00",
+    "package_entries_sha256": "82dd4bd0f262997013fba046cdcd6b7ec74beafcef20c2d9e7442a2aa162384d",
     "package_tail5": [
-      22993,
+      10190,
       23568,
       0,
       0,
       25536
     ],
-    "xref_vma": "0x1fe68b4",
-    "constant_vma": "0x1fe67a4",
-    "constructor_vma": "0x200100c",
+    "xref_vma": "0x2026d3c",
+    "constant_vma": "0x2026c2c",
+    "constructor_vma": "0x20414c0",
     "status": "complete_package_extraction",
     "runtime_fields": [],
-    "sha256": "dfca7934a7ece09db7be0d6bca3d8ae16c69111f1c4aa39ffdd1fb0fc309ca39",
+    "sha256": "b9655ebd1c42d68ee95d6a4fbadfe1498e6f7137c69236e203797426434f124a",
     "first_field_formula": "fold16(runtime_manager_hash)",
     "last_field_formula": "runtime_protocol_u16",
     "server_version": 443,
@@ -1392,46 +1379,46 @@
       "server_version": [
         {
           "value": 443,
-          "xref_vma": "0x1fe7e90",
-          "constant_vma": "0x6e834c",
-          "load_vma": "0x1fe7ea4"
+          "xref_vma": "0x202831c",
+          "constant_vma": "0x6f59bc",
+          "load_vma": "0x2028330"
         }
       ],
       "client_version": [
         {
           "value": 5131,
-          "xref_vma": "0x1fe7ec0",
-          "constant_vma": "0x6e834e",
-          "load_vma": "0x1fe7ed4"
+          "xref_vma": "0x202834c",
+          "constant_vma": "0x6f59be",
+          "load_vma": "0x2028360"
         }
       ]
     },
-    "native_sha256": "dfca7934a7ece09db7be0d6bca3d8ae16c69111f1c4aa39ffdd1fb0fc309ca39",
+    "native_sha256": "b9655ebd1c42d68ee95d6a4fbadfe1498e6f7137c69236e203797426434f124a",
     "tail5_evidence": {
       "constructor": {
-        "ctor_va": "0x200100c",
-        "stur_va": "0x200102c",
-        "call_va": "0x1fe67ac",
+        "ctor_va": "0x20414c0",
+        "stur_va": "0x20414e0",
+        "call_va": "0x2026c34",
         "ldrh_w5_snapshot_head": true
       },
       "snapshot_header": {
         "snapshot_sites": [
           {
-            "zero_fill_size_vma": "0x1e03454",
-            "zero_fill_call_vma": "0x1e03458",
-            "zero_fill_callee_vma": "0x3682af0",
-            "constant_vma": "0x1e0345c",
-            "header_store_vma": "0x1e03468"
+            "zero_fill_size_vma": "0x1e43298",
+            "zero_fill_call_vma": "0x1e4329c",
+            "zero_fill_callee_vma": "0x36f7ac0",
+            "constant_vma": "0x1e432a0",
+            "header_store_vma": "0x1e432ac"
           }
         ],
         "hits": 1
       },
       "rpc_closure": {
-        "candidate": 22993,
-        "selected_count": 217,
-        "selected_names_sha256": "3d0728c2a9bb4ea0a14b64274df57e2f02614259d565a147c5c6d009389a6e48",
-        "desc_ctor_va": "0x33ff398",
-        "descriptors": 3262,
+        "candidate": 10190,
+        "selected_count": 218,
+        "selected_names_sha256": "51bafa6a10ead80bfc7cb891570420bc0adf443d62243a2de8e6309e68b04e3a",
+        "desc_ctor_va": "0x34739e8",
+        "descriptors": 3282,
         "unresolved_sites": 0,
         "fnv_basis": "0x811c9dc5",
         "fnv_prime": "0x01000193",
@@ -1440,13 +1427,13 @@
       },
       "executable_segments": [
         {
-          "file_offset": "0xf81000",
-          "virtual_address": "0xf85000",
-          "bytes": 40898368
+          "file_offset": "0xfa0000",
+          "virtual_address": "0xfa4000",
+          "bytes": 41250592
         },
         {
-          "file_offset": "0x409e000",
-          "virtual_address": "0x50da000",
+          "file_offset": "0x4118000",
+          "virtual_address": "0x5156000",
           "bytes": 204800
         }
       ]
@@ -1557,6 +1544,7 @@
       "OfferCandleRpc",
       "OpenGateRpc",
       "OpenInstrumentMenuRPC",
+      "PersonalityTopicVoteRpc",
       "PianoButtonRpc",
       "PickUpRequestRpc",
       "PickupNodeRpc",
@@ -1672,10 +1660,10 @@
     ],
     "tail_extractor_source": "user-extract-tail-20261226",
     "tail_extractor_source_sha256": "5bac2ef6d9caeb3bc117fe6be7e16d77a7ab47838c796e32b81d9a13f581bd41",
-    "tail_native_sha256": "dfca7934a7ece09db7be0d6bca3d8ae16c69111f1c4aa39ffdd1fb0fc309ca39",
+    "tail_native_sha256": "b9655ebd1c42d68ee95d6a4fbadfe1498e6f7137c69236e203797426434f124a",
     "tail_status": "complete_package_extraction",
     "tail5": [
-      22993,
+      10190,
       23568,
       0,
       0,
@@ -1693,18 +1681,6 @@
     "server_version_source": "package",
     "client_version_source": "package",
     "source_note": "SV/CV 与后五项均由本次原生库解析：RPC 描述符继承闭包排序后 FNV-1a32 折叠、构造器常量/清零、快照头写入；未使用外部已知值。",
-    "reference_tail5": [
-      22993,
-      23568,
-      0,
-      0,
-      25536
-    ],
-    "reference_server_version": 443,
-    "reference_client_version": 5131,
-    "source_status": "source_reference_only",
-    "source_package_version": "0.17.0.431999",
-    "protocol_source": "source-protocol/JoinProtocolDefaults.kt",
-    "protocol_source_sha256": "99971e3383ea519fd1ca8ec8064311854934ed7729f72aec457f7694c46cb8f5"
+    "source_status": "source_package_version_mismatch"
   }
 }

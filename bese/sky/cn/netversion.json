@@ -1,23 +1,23 @@
 {
   "region": "cn",
   "package": "com.netease.sky",
-  "version": "0.17.0",
-  "version_code": "431999",
-  "generated_at": "2026-12-28T05:48:58+00:00",
-  "package_entries_sha256": "f6f29ee04dbcf13f55a94bd390c3233e96160b914bfb3f8cfa2f1c65bf03ef57",
+  "version": "0.17.1",
+  "version_code": "433999",
+  "generated_at": "2026-12-29T22:43:00+00:00",
+  "package_entries_sha256": "82dd4bd0f262997013fba046cdcd6b7ec74beafcef20c2d9e7442a2aa162384d",
   "package_tail5": [
-    22993,
+    10190,
     23568,
     0,
     0,
     25536
   ],
-  "xref_vma": "0x1fe68b4",
-  "constant_vma": "0x1fe67a4",
-  "constructor_vma": "0x200100c",
+  "xref_vma": "0x2026d3c",
+  "constant_vma": "0x2026c2c",
+  "constructor_vma": "0x20414c0",
   "status": "complete_package_extraction",
   "runtime_fields": [],
-  "sha256": "dfca7934a7ece09db7be0d6bca3d8ae16c69111f1c4aa39ffdd1fb0fc309ca39",
+  "sha256": "b9655ebd1c42d68ee95d6a4fbadfe1498e6f7137c69236e203797426434f124a",
   "first_field_formula": "fold16(runtime_manager_hash)",
   "last_field_formula": "runtime_protocol_u16",
   "server_version": 443,
@@ -27,46 +27,46 @@
     "server_version": [
       {
         "value": 443,
-        "xref_vma": "0x1fe7e90",
-        "constant_vma": "0x6e834c",
-        "load_vma": "0x1fe7ea4"
+        "xref_vma": "0x202831c",
+        "constant_vma": "0x6f59bc",
+        "load_vma": "0x2028330"
       }
     ],
     "client_version": [
       {
         "value": 5131,
-        "xref_vma": "0x1fe7ec0",
-        "constant_vma": "0x6e834e",
-        "load_vma": "0x1fe7ed4"
+        "xref_vma": "0x202834c",
+        "constant_vma": "0x6f59be",
+        "load_vma": "0x2028360"
       }
     ]
   },
-  "native_sha256": "dfca7934a7ece09db7be0d6bca3d8ae16c69111f1c4aa39ffdd1fb0fc309ca39",
+  "native_sha256": "b9655ebd1c42d68ee95d6a4fbadfe1498e6f7137c69236e203797426434f124a",
   "tail5_evidence": {
     "constructor": {
-      "ctor_va": "0x200100c",
-      "stur_va": "0x200102c",
-      "call_va": "0x1fe67ac",
+      "ctor_va": "0x20414c0",
+      "stur_va": "0x20414e0",
+      "call_va": "0x2026c34",
       "ldrh_w5_snapshot_head": true
     },
     "snapshot_header": {
       "snapshot_sites": [
         {
-          "zero_fill_size_vma": "0x1e03454",
-          "zero_fill_call_vma": "0x1e03458",
-          "zero_fill_callee_vma": "0x3682af0",
-          "constant_vma": "0x1e0345c",
-          "header_store_vma": "0x1e03468"
+          "zero_fill_size_vma": "0x1e43298",
+          "zero_fill_call_vma": "0x1e4329c",
+          "zero_fill_callee_vma": "0x36f7ac0",
+          "constant_vma": "0x1e432a0",
+          "header_store_vma": "0x1e432ac"
         }
       ],
       "hits": 1
     },
     "rpc_closure": {
-      "candidate": 22993,
-      "selected_count": 217,
-      "selected_names_sha256": "3d0728c2a9bb4ea0a14b64274df57e2f02614259d565a147c5c6d009389a6e48",
-      "desc_ctor_va": "0x33ff398",
-      "descriptors": 3262,
+      "candidate": 10190,
+      "selected_count": 218,
+      "selected_names_sha256": "51bafa6a10ead80bfc7cb891570420bc0adf443d62243a2de8e6309e68b04e3a",
+      "desc_ctor_va": "0x34739e8",
+      "descriptors": 3282,
       "unresolved_sites": 0,
       "fnv_basis": "0x811c9dc5",
       "fnv_prime": "0x01000193",
@@ -75,13 +75,13 @@
     },
     "executable_segments": [
       {
-        "file_offset": "0xf81000",
-        "virtual_address": "0xf85000",
-        "bytes": 40898368
+        "file_offset": "0xfa0000",
+        "virtual_address": "0xfa4000",
+        "bytes": 41250592
       },
       {
-        "file_offset": "0x409e000",
-        "virtual_address": "0x50da000",
+        "file_offset": "0x4118000",
+        "virtual_address": "0x5156000",
         "bytes": 204800
       }
     ]
@@ -192,6 +192,7 @@
     "OfferCandleRpc",
     "OpenGateRpc",
     "OpenInstrumentMenuRPC",
+    "PersonalityTopicVoteRpc",
     "PianoButtonRpc",
     "PickUpRequestRpc",
     "PickupNodeRpc",
@@ -307,10 +308,10 @@
   ],
   "tail_extractor_source": "user-extract-tail-20261226",
   "tail_extractor_source_sha256": "5bac2ef6d9caeb3bc117fe6be7e16d77a7ab47838c796e32b81d9a13f581bd41",
-  "tail_native_sha256": "dfca7934a7ece09db7be0d6bca3d8ae16c69111f1c4aa39ffdd1fb0fc309ca39",
+  "tail_native_sha256": "b9655ebd1c42d68ee95d6a4fbadfe1498e6f7137c69236e203797426434f124a",
   "tail_status": "complete_package_extraction",
   "tail5": [
-    22993,
+    10190,
     23568,
     0,
     0,
@@ -328,17 +329,5 @@
   "server_version_source": "package",
   "client_version_source": "package",
   "source_note": "SV/CV 与后五项均由本次原生库解析：RPC 描述符继承闭包排序后 FNV-1a32 折叠、构造器常量/清零、快照头写入；未使用外部已知值。",
-  "reference_tail5": [
-    22993,
-    23568,
-    0,
-    0,
-    25536
-  ],
-  "reference_server_version": 443,
-  "reference_client_version": 5131,
-  "source_status": "source_reference_only",
-  "source_package_version": "0.17.0.431999",
-  "protocol_source": "source-protocol/JoinProtocolDefaults.kt",
-  "protocol_source_sha256": "99971e3383ea519fd1ca8ec8064311854934ed7729f72aec457f7694c46cb8f5"
+  "source_status": "source_package_version_mismatch"
 }
