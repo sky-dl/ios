@@ -105,7 +105,7 @@ async function monitor(task){
    if(!task.active)return;
    if(result){
     const value=contentJson(result);task.finish();
-    if(value.error){if(value.stage==='cancelled'){task.node.remove();tasks.delete(task);return;}task.message(value.error+(value.stage?' · '+value.stage:'')+(value.upstreamStatus?' · HTTP '+value.upstreamStatus:''),true);return;}
+    if(value.error){if(value.stage==='cancelled'){task.node.remove();tasks.delete(task);return;}task.message(value.error+(value.stage?' · '+value.stage:'')+(value.protocolCode?' · '+value.protocolCode:'')+(value.upstreamStatus?' · HTTP '+value.upstreamStatus:'')+(value.message?'\n'+value.message:''),true);return;}
     if(!value.aid)throw Error('登录结果缺少 AID');
     task.node.querySelector('.result-aid').textContent=String(value.aid);
     task.node.querySelector('.result-created').textContent=value.create_time?new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(new Date(Number(value.create_time)*1000))+'（北京时间）':'服务器未返回';
