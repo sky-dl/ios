@@ -1,0 +1,154 @@
+name: Build self-contained 9393 login APK
+on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Private source commit to build
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: sky-dl/sky-source-20261227
+          ref: ${{ inputs.source_ref }}
+          token: ${{ secrets.SKY_ANDROID_SOURCE_TOKEN }}
+          persist-credentials: false
+          sparse-checkout: android-local
+      - name: Prepare space on the disposable build runner
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+          df -h /
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Extract and verify local source
+        run: python3 android-local/prepare-build.py
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
+      - name: Prepare Android tools
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.0.12077973" "cmake;3.22.1" >/dev/null
+      - uses: actions/cache/restore@v4
+        id: unicorn-cache
+        with:
+          path: ${{ runner.temp }}/unicorn-prebuilt
+          key: unicorn-android-8028ec4-ndk27-arm64-x64-v1
+      - name: Build the pinned Unicorn runtime for Android
+        run: |
+          set -euo pipefail
+          target="$GITHUB_WORKSPACE/android-local/project/app/src/credentialOnly"
+          if test -d "$RUNNER_TEMP/unicorn-prebuilt/jniLibs"; then
+            cp -R "$RUNNER_TEMP/unicorn-prebuilt/." "$target/"
+            exit 0
+          fi
+          source="$RUNNER_TEMP/unicorn-source"
+          mkdir -p "$source"
+          curl --fail --silent --show-error --retry 2 'https://codeload.github.com/unicorn-engine/unicorn/tar.gz/8028ec436f2d9376525352dd38ed9ed6b9f6be10' -o "$RUNNER_TEMP/unicorn.tar.gz"
+          tar -xzf "$RUNNER_TEMP/unicorn.tar.gz" --strip-components=1 -C "$source"
+          cp -R "$source/bindings/python/unicorn" "$target/python/unicorn"
+          mkdir -p "$target/assets/third-party"
+          cp "$source/COPYING" "$target/assets/third-party/unicorn-LICENSE.txt"
+          for abi in arm64-v8a x86_64; do
+            build="$RUNNER_TEMP/unicorn-$abi"
+            cmake -S "$source" -B "$build" -DCMAKE_TOOLCHAIN_FILE="$ANDROID_HOME/ndk/27.0.12077973/build/cmake/android.toolchain.cmake" -DANDROID_ABI="$abi" -DANDROID_PLATFORM=android-26 -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DUNICORN_ARCH='arm;aarch64' -DUNICORN_BUILD_TESTS=OFF -DUNICORN_INSTALL=OFF -DCMAKE_SHARED_LINKER_FLAGS='-Wl,-z,max-page-size=16384'
+            cmake --build "$build" --target unicorn --parallel 4
+            mkdir -p "$target/jniLibs/$abi"
+            library=$(find "$build" -name 'libunicorn.so' -type f -o -name 'libunicorn.so.2' -type f | head -n1)
+            test -n "$library"
+            cp "$library" "$target/jniLibs/$abi/libunicorn.so"
+          done
+          mkdir -p "$RUNNER_TEMP/unicorn-prebuilt/python" "$RUNNER_TEMP/unicorn-prebuilt/assets"
+          cp -R "$target/jniLibs" "$RUNNER_TEMP/unicorn-prebuilt/"
+          cp -R "$target/python/unicorn" "$RUNNER_TEMP/unicorn-prebuilt/python/"
+          cp -R "$target/assets/third-party" "$RUNNER_TEMP/unicorn-prebuilt/assets/"
+      - uses: actions/cache/save@v4
+        if: ${{ steps.unicorn-cache.outputs.cache-hit != 'true' }}
+        with:
+          path: ${{ runner.temp }}/unicorn-prebuilt
+          key: unicorn-android-8028ec4-ndk27-arm64-x64-v1
+      - name: Restore the existing debug signing key
+        env:
+          ANDROID_DEBUG_KEYSTORE: ${{ secrets.ANDROID_DEBUG_KEYSTORE }}
+        run: |
+          python3 - <<'PY'
+          import os,base64,pathlib
+          p=pathlib.Path.home()/'.android/debug.keystore'
+          p.parent.mkdir(exist_ok=True)
+          p.write_bytes(base64.b64decode(os.environ['ANDROID_DEBUG_KEYSTORE']))
+          p.chmod(0o600)
+          PY
+      - name: Verify that game login is not invoked
+        working-directory: android-local/project
+        run: gradle :core:testDebugUnitTest --tests 'com.qingfeng.luoying.account.data.CredentialOnly*Test' -Pqfly.credentialOnly=true -Pqfly.buildRoot="$RUNNER_TEMP/sky-9393-build" -Pqfly.ndkVersion=27.0.12077973 --no-parallel --console=plain
+      - name: Package the independent APK
+        working-directory: android-local/project
+        run: gradle :app:assembleDebug -x :app:copyApkToArtifacts -Pqfly.credentialOnly=true -Pqfly.buildRoot="$RUNNER_TEMP/sky-9393-build" -Pqfly.ndkVersion=27.0.12077973 --no-parallel --console=plain
+      - name: Check included SDK, interpreter and CPU runtime
+        run: |
+          python3 - <<'PY'
+          import os,pathlib,zipfile,json,hashlib
+          apk=next((pathlib.Path(os.environ['RUNNER_TEMP'])/'sky-9393-build/app/outputs/apk/debug').glob('Login9393-*.apk'))
+          with zipfile.ZipFile(apk) as z:
+            names=z.namelist()
+            for abi in ['arm64-v8a','x86_64']:
+              assert 'lib/'+abi+'/libunicorn.so' in names
+              assert any(n.startswith('lib/'+abi+'/libpython3.11') for n in names)
+              assert 'lib/'+abi+'/libcapture.so' in names
+            assert 'assets/fp-sdk/lib/arm64-v8a/libnesdk.so' in names
+            assert 'assets/fp-sdk/assets/isc73f69dca5c.zip' in names
+            assert any('chaquopy' in n and n.endswith('.imy') for n in names)
+            assert not any(n.endswith('sky_fp_upload_request.bin') for n in names)
+          report={'apk':apk.name,'bytes':apk.stat().st_size,'sha256':hashlib.sha256(apk.read_bytes()).hexdigest(),'sdkBundled':True,'pythonBundled':True,'unicornBundled':True,'vpnBundled':True,'gameLoginDisabled':True,'sourceCommit':os.environ['SOURCE_COMMIT']}
+          (apk.parent/'build-report.json').write_text(json.dumps(report))
+          print(json.dumps(report))
+          PY
+        env:
+          SOURCE_COMMIT: ${{ inputs.source_ref }}
+      - name: Enable the Android emulator
+        run: |
+          gradle --stop
+          rm -rf "$RUNNER_TEMP/unicorn-source" "$RUNNER_TEMP/unicorn-arm64-v8a" "$RUNNER_TEMP/unicorn-x86_64"
+          sudo chown "$USER" /dev/kvm && sudo chmod 600 /dev/kvm
+          df -h /
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_4
+          ram-size: 2048M
+          disk-size: 3000M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: python3 android-local/check-9393-runtime.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Login9393-debug
+          path: ${{ runner.temp }}/sky-9393-build/app/outputs/apk/debug/
+          retention-days: 7
+      - name: Publish the verified private APK
+        env:
+          GH_TOKEN: ${{ secrets.SKY_ANDROID_SOURCE_TOKEN }}
+          GH_REPO: sky-dl/sky-source-20261227
+          SOURCE_COMMIT: ${{ inputs.source_ref }}
+        run: |
+          apk=$(find "$RUNNER_TEMP/sky-9393-build/app/outputs/apk/debug" -name 'Login9393-*.apk' -type f | head -n1)
+          jarsigner -verify "$apk" >/dev/null
+          sha=$(sha256sum "$apk" | cut -d' ' -f1)
+          gh release create "login9393-$GITHUB_RUN_ID" "$apk" --target "$SOURCE_COMMIT" --title '9393 login APK' --notes "Credential-only APK with VPN capture and account management. Bundled Python and Unicorn. No game login. SHA-256: $sha" --prerelease
