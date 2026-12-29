@@ -82,6 +82,18 @@ jobs:
         with:
           path: ${{ runner.temp }}/unicorn-prebuilt
           key: unicorn-android-8028ec4-ndk27-arm64-x64-v1
+      - name: Use the extracted Android library directory in Python bindings
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          binding=Path('android-local/project/app/src/credentialOnly/python/unicorn/unicorn_py3/unicorn.py')
+          text=binding.read_text()
+          original="canonicals = resources.files('unicorn') / 'lib'"
+          replacement="canonicals = Path(os.environ['LIBUNICORN_PATH']) if os.getenv('LIBUNICORN_PATH') else resources.files('unicorn') / 'lib'"
+          assert text.count(original)==1
+          binding.write_text(text.replace(original,replacement))
+          print('Android resource path compatibility applied to the pinned Unicorn bindings')
+          PY
       - name: Restore the existing debug signing key
         env:
           ANDROID_DEBUG_KEYSTORE: ${{ secrets.ANDROID_DEBUG_KEYSTORE }}
