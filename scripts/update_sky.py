@@ -161,7 +161,7 @@ def inspect_region(region, output, aapt, force=False):
         identity = dict(metadata, region=region, apk_bytes=remote.size,
                         package_entries_sha256=fingerprint,
                         protocol_source_sha256=sha256(protocol_text.encode('utf-8')),
-                        inspector_revision=2,
+                        inspector_revision=3,
                         inspector_sha256=sha256(Path(__file__).read_bytes() +
                             b''.join((Path(__file__).parent / name).read_bytes() for name in
                                 ('sky_package.py', 'public_package.py', 'native_protocol.py', 'native_tail.py'))),
@@ -179,6 +179,9 @@ def inspect_region(region, output, aapt, force=False):
         print(region, 'extracting', metadata['version'], metadata['version_code'], flush=True)
         build, rows, patches, native, ntcfgss = inspect_public_archive(archive)
         if build is not None:
+            if build.get('source_kind') == 'plaintext_entry_scan':
+                build.update(APPLICATION_ID=metadata['package'], VERSION_CODE=int(metadata['version_code']),
+                             VERSION_NAME=version_core(metadata['version']), SKY_VERSION=version_core(metadata['version']))
             if (str(build['VERSION_CODE']) != metadata['version_code'] or
                     version_core(build['VERSION_NAME']) != version_core(metadata['version']) or
                     version_core(build['SKY_VERSION']) != version_core(metadata['version'])):
@@ -190,7 +193,10 @@ def inspect_region(region, output, aapt, force=False):
                 raise ValueError('BuildConfig application ID does not match this region')
             if not re.fullmatch(r'[0-9]+-[a-fA-F0-9]{64}', build['SKY_BUILD_ACCESS_KEY']):
                 raise ValueError('Unrecognized compiled Sky build-access-key format')
-            build.update(status='extracted', source='com.tgc.sky.BuildConfig static DEX fields')
+            build.update(status='extracted', source=(
+                'literal plaintext access key in numbered APK entries; version fields from AndroidManifest.xml'
+                if build.get('source_kind') == 'plaintext_entry_scan'
+                else 'com.tgc.sky.BuildConfig static DEX fields'))
         else:
             previous_build = load_json(destination / 'build-config.json', {})
             same_package = all(previous_build.get(key) == value for key, value in
@@ -202,7 +208,7 @@ def inspect_region(region, output, aapt, force=False):
                 build.update(status='retained_same_package', source='previous identical package fingerprint')
             else:
                 build = dict(status='unavailable_in_public_entries', SKY_BUILD_ACCESS_KEY=None,
-                             source='no plain BuildConfig; encoded entries were not processed')
+                             source='no complete plaintext build key in inspected APK entries')
         stamp = now()
         common = dict(region=region, package=metadata['package'], version=metadata['version'],
                       version_code=metadata['version_code'], generated_at=stamp,
@@ -241,7 +247,8 @@ def inspect_region(region, output, aapt, force=False):
                     server_version=netversion['server_version'], client_version=netversion['client_version'],
                     tail5=netversion['tail5'], protocol_status=netversion['protocol_status'],
                     protocol_complete=netversion['protocol_complete'],
-                    ntcfgss_total=ntcfgss['total'], ntcfgss_decoded=ntcfgss['decoded'],
+                    ntcfgss_total=ntcfgss['total'], ntcfgss_scanned=ntcfgss['scanned'],
+                    ntcfgss_decoded=ntcfgss['decoded'], access_key_status=build['status'],
                     download_url=url, bytes_fetched=remote.fetched)
 
 

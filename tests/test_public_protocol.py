@@ -115,19 +115,15 @@ class PublicProtocolTests(unittest.TestCase):
         self.assertEqual(result['source_status'], 'source_reference_unresolved')
         self.assertEqual((result['server_version'], result['client_version']), (443, 5131))
 
-    def test_public_inspection_never_reads_encoded_containers(self):
-        import public_package
-        original = public_package.read_entry
-        def read(archive, name, *args):
-            self.assertNotIn('_ntcfgss', name)
-            return original(archive, name, *args)
-        with zipfile.ZipFile(io.BytesIO(apk_fixture())) as archive, patch.object(public_package, 'read_entry', read):
+    def test_public_inspection_scans_original_bytes_without_decoding(self):
+        with zipfile.ZipFile(io.BytesIO(apk_fixture())) as archive, patch('sky_package.decode_ntcfgss', side_effect=AssertionError('Unexpected decoding')):
             build, maps, _, native, containers = inspect_public_archive(archive)
         self.assertIsNone(build)
         self.assertEqual(maps[0]['level_id'], 3526133726)
         self.assertEqual(native['server_version'], 443)
         self.assertEqual(containers['decoded'], 0)
-        self.assertEqual(containers['files'][0]['status'], 'not_processed')
+        self.assertEqual(containers['scanned'], 1)
+        self.assertEqual(containers['files'][0]['status'], 'plaintext_key_not_found')
 
     def test_region_update_keeps_a_coherent_snapshot_and_no_old_build_key(self):
         class Remote(io.BytesIO):

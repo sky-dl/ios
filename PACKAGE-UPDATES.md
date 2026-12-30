@@ -14,7 +14,9 @@
 
 BuildConfig key 指安装包内公开编译的 `SKY_BUILD_ACCESS_KEY`，不是 GitHub、Tailscale 或玩家会话密钥。
 
-本工作流读取普通 DEX 的公开 BuildConfig，不调用受保护容器的解码或密钥推导。若普通 DEX 中没有 BuildConfig，只在包名、build、包指纹完全一致时保留此前的已知值；新包不沿用旧 key，字段标记待提供。`ntcfgss.json` 仅列出容器名称并标记 `not_processed`。
+本工作流读取普通 DEX 的公开 BuildConfig，并按实际编号逐个读取 `_ntcfgss*.dat` 的原始字节，搜索完整的 `1743442606-` 加 64 位十六进制字面字符串。支持 ASCII 与 UTF-16LE，不改变或解码容器内容。缺失、不完整或相互冲突的候选值不能作为有效 key；同一值重复出现不算冲突。`ntcfgss.json` 记录全部文件的扫描状态，来源文件、偏移和内容指纹随 key 发布。
+
+只有明文 key 时，版本字段来自同一 APK 的 AndroidManifest，并与地图和 NetVersion 使用同一包指纹发布。未找到明文 key 时，只在包名、build、包指纹完全一致的情况下保留此前已知值；新包不沿用旧 key。
 
 ## 地图哈希
 
