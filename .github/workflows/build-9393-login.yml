@@ -52,7 +52,7 @@ jobs:
       - name: Build the pinned Unicorn runtime for Android
         run: |
           set -euo pipefail
-          target="$GITHUB_WORKSPACE/android-local/project/app/src/credentialOnly"
+          target="$GITHUB_WORKSPACE/android-local/project/app/src/fingerprintRuntime"
           if test -d "$RUNNER_TEMP/unicorn-prebuilt/jniLibs"; then
             cp -R "$RUNNER_TEMP/unicorn-prebuilt/." "$target/"
             exit 0
@@ -86,12 +86,13 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          binding=Path('android-local/project/app/src/credentialOnly/python/unicorn/unicorn_py3/unicorn.py')
+          binding=Path('android-local/project/app/src/fingerprintRuntime/python/unicorn/unicorn_py3/unicorn.py')
           text=binding.read_text()
           original="canonicals = resources.files('unicorn') / 'lib'"
           replacement="canonicals = Path(os.environ['LIBUNICORN_PATH']) if os.getenv('LIBUNICORN_PATH') else resources.files('unicorn') / 'lib'"
-          assert text.count(original)==1
-          binding.write_text(text.replace(original,replacement))
+          if replacement not in text:
+            assert text.count(original)==1
+            binding.write_text(text.replace(original,replacement))
           print('Android resource path compatibility applied to the pinned Unicorn bindings')
           PY
       - name: Restore the existing debug signing key
@@ -107,28 +108,18 @@ jobs:
           PY
       - name: Verify that game login is not invoked
         working-directory: android-local/project
-        run: gradle :core:testDebugUnitTest --tests 'com.qingfeng.luoying.account.data.CredentialOnly*Test' -Pqfly.credentialOnly=true -Pqfly.buildRoot="$RUNNER_TEMP/sky-9393-build" -Pqfly.ndkVersion=27.0.12077973 --no-parallel --console=plain
+        run: gradle :core:testDebugUnitTest --tests 'com.qingfeng.luoying.account.data.CredentialOnly*Test' --tests 'com.qingfeng.luoying.account.data.RegistrationFpGateTest' --tests 'com.qingfeng.luoying.account.data.ChannelDeviceProfileTest' -Pqfly.credentialOnly=true -Pqfly.buildRoot="$RUNNER_TEMP/sky-9393-build" -Pqfly.ndkVersion=27.0.12077973 --no-parallel --console=plain
       - name: Package the independent APK
         working-directory: android-local/project
         run: gradle :app:assembleDebug -x :app:copyApkToArtifacts -Pqfly.credentialOnly=true -Pqfly.buildRoot="$RUNNER_TEMP/sky-9393-build" -Pqfly.ndkVersion=27.0.12077973 --no-parallel --console=plain
       - name: Check included SDK, interpreter and CPU runtime
         run: |
           python3 - <<'PY'
-          import os,pathlib,zipfile,json,hashlib
+          import os,pathlib,runpy
           apk=next((pathlib.Path(os.environ['RUNNER_TEMP'])/'sky-9393-build/app/outputs/apk/debug').glob('Login9393-*.apk'))
-          with zipfile.ZipFile(apk) as z:
-            names=z.namelist()
-            for abi in ['arm64-v8a','x86_64']:
-              assert 'lib/'+abi+'/libunicorn.so' in names
-              assert any(n.startswith('lib/'+abi+'/libpython3.11') for n in names)
-              assert 'lib/'+abi+'/libcapture.so' in names
-            assert 'assets/fp-sdk/lib/arm64-v8a/libnesdk.so' in names
-            assert 'assets/fp-sdk/assets/isc73f69dca5c.zip' in names
-            assert any('chaquopy' in n and n.endswith('.imy') for n in names)
-            assert not any(n.endswith('sky_fp_upload_request.bin') for n in names)
-          report={'apk':apk.name,'bytes':apk.stat().st_size,'sha256':hashlib.sha256(apk.read_bytes()).hexdigest(),'sdkBundled':True,'pythonBundled':True,'unicornBundled':True,'vpnBundled':True,'gameLoginDisabled':True,'sourceCommit':os.environ['SOURCE_COMMIT']}
-          (apk.parent/'build-report.json').write_text(json.dumps(report))
-          print(json.dumps(report))
+          import sys
+          sys.argv=['check_apk.py',str(apk),'--report',str(apk.parent/'build-report.json')]
+          runpy.run_path('android-local/project/tools/fingerprint/check_apk.py',run_name='__main__')
           PY
         env:
           SOURCE_COMMIT: ${{ inputs.source_ref }}
@@ -164,4 +155,4 @@ jobs:
           apk=$(find "$RUNNER_TEMP/sky-9393-build/app/outputs/apk/debug" -name 'Login9393-*.apk' -type f | head -n1)
           jarsigner -verify "$apk" >/dev/null
           sha=$(sha256sum "$apk" | cut -d' ' -f1)
-          gh release create "login9393-$GITHUB_RUN_ID" "$apk" --target "$SOURCE_COMMIT" --title '9393 login APK' --notes "Credential-only APK with VPN capture and account management. Bundled Python and Unicorn. No game login. SHA-256: $sha" --prerelease
+          gh release create "login9393-$GITHUB_RUN_ID" "$apk" --target "$SOURCE_COMMIT" --title '9393 slim login APK' --notes "Trimmed credential-only APK with VPN capture and bundled Android/iOS FP, Python and Unicorn. Game assets removed. SHA-256: $sha" --prerelease
