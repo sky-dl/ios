@@ -25,7 +25,7 @@ jobs:
           import os, urllib.request, urllib.error, json
           base = 'https://ios-cert-app.pages.dev/api/signing/internal/'
           headers = {'Authorization': 'Bearer ' + os.environ['IOS_SIGNING_TOKEN'], 'User-Agent': 'ios-cert-workflow-check/1.0'}
-          for route, method in [('dh-certificate-info','GET'), ('enable-dh-vpn','POST')]:
+          for route, method in [('dh-certificate-info','GET'), ('existing-vpn-ids','GET')]:
               req = urllib.request.Request(base + route, headers=headers, method=method)
               try:
                   with urllib.request.urlopen(req, timeout=120) as response:
