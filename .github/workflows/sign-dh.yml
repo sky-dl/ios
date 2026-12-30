@@ -1,0 +1,25 @@
+name: Sign DH Accelerator
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sign:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build zsign
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y g++ make pkg-config libssl-dev
+          git clone --depth 1 https://github.com/zhlynn/zsign.git "$RUNNER_TEMP/zsign"
+          make -C "$RUNNER_TEMP/zsign/build/linux" -j"$(nproc)"
+          mkdir -p .tools
+          install -m 0755 "$RUNNER_TEMP/zsign/bin/zsign" .tools/zsign
+      - name: Sign and publish to R2
+        env:
+          IOS_SIGNING_TOKEN: ${{ secrets.IOS_SIGNING_TOKEN }}
+          CERT_PASSWORD: ${{ secrets.CERT_PASSWORD }}
+        run: python3 scripts/sign-dh.py
