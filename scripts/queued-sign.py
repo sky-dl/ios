@@ -59,9 +59,9 @@ elif job['target'] == 'app':
         info = metadata(source)
         print('Source: primary sign.drnrt8.cn')
     except Exception:
-        download_service_source(source)
+        download('https://github.com/sky-dl/ios/releases/download/signed-latest/quan.ipa', source)
         info = metadata(source)
-        print('Source: authenticated R2 fallback')
+        print('Source: repository release fallback')
 else:
     raise ValueError('Unknown target')
 bundle = 'skyshadan123' if job['target'] == 'app' else info['CFBundleIdentifier']
