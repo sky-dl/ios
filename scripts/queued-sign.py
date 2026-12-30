@@ -59,7 +59,7 @@ elif job['target'] == 'app':
         info = metadata(source)
         print('Source: primary sign.drnrt8.cn')
     except Exception:
-        download('https://github.com/sky-dl/ios/releases/download/signed-latest/quan.ipa', source)
+        download('https://github.com/sky-dl/ios/releases/download/signed-latest/skyshadan123.ipa', source)
         info = metadata(source)
         print('Source: repository release fallback')
 else:
