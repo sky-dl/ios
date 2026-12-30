@@ -9,29 +9,46 @@
     "apk_bytes": 2035162616,
     "package_entries_sha256": "82dd4bd0f262997013fba046cdcd6b7ec74beafcef20c2d9e7442a2aa162384d",
     "protocol_source_sha256": "99971e3383ea519fd1ca8ec8064311854934ed7729f72aec457f7694c46cb8f5",
-    "inspector_revision": 2,
-    "inspector_sha256": "a22f4221f5032ee6fcc3aafc6357ab389b662dc8389c74e6e065594c0bde83be",
-    "download_url": "https://ma75.gdl.netease.com/Sky-Gold-0.17.1-433999-obt_79437_netease_unisec_minify_7cd7ff344bbda1a6dd4ab19b36292ddf.apk?key1=47a11169f0f93c1ab5de0cd93f357d01&key2=6b34e002",
-    "generated_at": "2026-12-29T22:43:00+00:00",
-    "bytes_fetched": 189668860
+    "inspector_revision": 3,
+    "inspector_sha256": "2d3ab404164dfd6c8c8790d828ac867ad713198b39f38c1a7ef32ae09cbc4159",
+    "download_url": "https://ma75.gdl.netease.com/Sky-Gold-0.17.1-433999-obt_79437_netease_unisec_minify_7cd7ff344bbda1a6dd4ab19b36292ddf.apk?key1=9c9c7ef9c116020a0a94f12f07db6d58&key2=6b356f72",
+    "generated_at": "2026-12-30T08:55:16+00:00",
+    "bytes_fetched": 215883260
   },
   "build_config": {
     "region": "cn",
     "package": "com.netease.sky",
     "version": "0.17.1",
     "version_code": "433999",
-    "generated_at": "2026-12-29T22:43:00+00:00",
+    "generated_at": "2026-12-30T08:55:16+00:00",
     "package_entries_sha256": "82dd4bd0f262997013fba046cdcd6b7ec74beafcef20c2d9e7442a2aa162384d",
-    "status": "unavailable_in_public_entries",
-    "SKY_BUILD_ACCESS_KEY": null,
-    "source": "no plain BuildConfig; encoded entries were not processed"
+    "SKY_BUILD_ACCESS_KEY": "1743442606-9f861420eff78910ed27530635a9e366a9a5ea1f6e4a7a2f6913693ed8433274",
+    "source_kind": "plaintext_entry_scan",
+    "source_entries": [
+      "assets/_ntcfgss3.dat"
+    ],
+    "version_fields_source": "AndroidManifest.xml",
+    "key_evidence": [
+      {
+        "entry": "assets/_ntcfgss3.dat",
+        "offset": 3040465,
+        "encoding": "ascii",
+        "key_sha256": "9b8c9d1b608b60a3fa9672cdde5ed01505232ff3f43c08bb1af32f53f80931c0"
+      }
+    ],
+    "APPLICATION_ID": "com.netease.sky",
+    "VERSION_CODE": 433999,
+    "VERSION_NAME": "0.17.1",
+    "SKY_VERSION": "0.17.1",
+    "status": "extracted",
+    "source": "literal plaintext access key in numbered APK entries; version fields from AndroidManifest.xml"
   },
   "map_hashes": {
     "region": "cn",
     "package": "com.netease.sky",
     "version": "0.17.1",
     "version_code": "433999",
-    "generated_at": "2026-12-29T22:43:00+00:00",
+    "generated_at": "2026-12-30T08:55:16+00:00",
     "package_entries_sha256": "82dd4bd0f262997013fba046cdcd6b7ec74beafcef20c2d9e7442a2aa162384d",
     "algorithm": "TGCL-record-type-order-signed-FNV1a32-xorfold16",
     "patch_entries": [],
@@ -1355,7 +1372,7 @@
     "package": "com.netease.sky",
     "version": "0.17.1",
     "version_code": "433999",
-    "generated_at": "2026-12-29T22:43:00+00:00",
+    "generated_at": "2026-12-30T08:55:16+00:00",
     "package_entries_sha256": "82dd4bd0f262997013fba046cdcd6b7ec74beafcef20c2d9e7442a2aa162384d",
     "package_tail5": [
       10190,

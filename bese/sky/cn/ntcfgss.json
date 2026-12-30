@@ -3,71 +3,109 @@
   "package": "com.netease.sky",
   "version": "0.17.1",
   "version_code": "433999",
-  "generated_at": "2026-12-29T22:43:00+00:00",
+  "generated_at": "2026-12-30T08:55:16+00:00",
   "package_entries_sha256": "82dd4bd0f262997013fba046cdcd6b7ec74beafcef20c2d9e7442a2aa162384d",
   "total": 12,
+  "scanned": 12,
   "decoded": 0,
+  "complete_keys": 1,
   "files": [
     {
       "ordinal": 1,
       "entry": "assets/_ntcfgss.dat",
-      "status": "not_processed"
+      "bytes": 6618284,
+      "source_sha256": "1ddc254eb2f3aee4b38eab0a05d438efad6630eedeaff6baa73cb398a7117e8a",
+      "complete_keys": 0,
+      "status": "plaintext_key_not_found"
     },
     {
       "ordinal": 2,
       "entry": "assets/_ntcfgss2.dat",
-      "status": "not_processed"
+      "bytes": 4436464,
+      "source_sha256": "2a3221083f9bda870cbf4a7e47b6f5963036474d402f392daaedd05aecc4f22a",
+      "complete_keys": 0,
+      "status": "plaintext_key_not_found"
     },
     {
       "ordinal": 3,
       "entry": "assets/_ntcfgss3.dat",
-      "status": "not_processed"
+      "bytes": 4575040,
+      "source_sha256": "7296cb7c9f31374bcb665f6a537caef2c4e220e48f7eb994554de42413f6112f",
+      "complete_keys": 1,
+      "status": "plaintext_key_found"
     },
     {
       "ordinal": 4,
       "entry": "assets/_ntcfgss4.dat",
-      "status": "not_processed"
+      "bytes": 4219044,
+      "source_sha256": "427de3f2387407bc753d6aaaa6953b2c790bb590ace97c291aff3ffeac109d66",
+      "complete_keys": 0,
+      "status": "plaintext_key_not_found"
     },
     {
       "ordinal": 5,
       "entry": "assets/_ntcfgss5.dat",
-      "status": "not_processed"
+      "bytes": 4856508,
+      "source_sha256": "876f8ff8964c115012b1f84abdccaa0a59a10eda887ef8676d1f9fa803789b70",
+      "complete_keys": 0,
+      "status": "plaintext_key_not_found"
     },
     {
       "ordinal": 6,
       "entry": "assets/_ntcfgss6.dat",
-      "status": "not_processed"
+      "bytes": 4531644,
+      "source_sha256": "8ae0a06697426d7b9f29492f65918ab5f6381ca336d96ff5e7e126ddd5de835e",
+      "complete_keys": 0,
+      "status": "plaintext_key_not_found"
     },
     {
       "ordinal": 7,
       "entry": "assets/_ntcfgss7.dat",
-      "status": "not_processed"
+      "bytes": 4784668,
+      "source_sha256": "135d304a7b27a20813ec5fa7994c853b4ff9d3c38edba2ebed19a0918f63f2e8",
+      "complete_keys": 0,
+      "status": "plaintext_key_not_found"
     },
     {
       "ordinal": 8,
       "entry": "assets/_ntcfgss8.dat",
-      "status": "not_processed"
+      "bytes": 4849208,
+      "source_sha256": "d5f93eabed58e0485aae246e8d6823d8d955854e91117b81e7e2a164eb03d04a",
+      "complete_keys": 0,
+      "status": "plaintext_key_not_found"
     },
     {
       "ordinal": 9,
       "entry": "assets/_ntcfgss9.dat",
-      "status": "not_processed"
+      "bytes": 4937424,
+      "source_sha256": "2496dd3d1db1806aa62668eb05709cb91f8e82ec31bfc0fc1fdb5105de483921",
+      "complete_keys": 0,
+      "status": "plaintext_key_not_found"
     },
     {
       "ordinal": 10,
       "entry": "assets/_ntcfgss10.dat",
-      "status": "not_processed"
+      "bytes": 5192012,
+      "source_sha256": "331554e0188db30ffcf896e9cfa3a60a6cc5c791fc449a438976473651debd3b",
+      "complete_keys": 0,
+      "status": "plaintext_key_not_found"
     },
     {
       "ordinal": 11,
       "entry": "assets/_ntcfgss11.dat",
-      "status": "not_processed"
+      "bytes": 4954748,
+      "source_sha256": "54676fdd5b9ed51764c9b8305934f58c101d1ff195775efeb7da6e1e5d1d874c",
+      "complete_keys": 0,
+      "status": "plaintext_key_not_found"
     },
     {
       "ordinal": 12,
       "entry": "assets/_ntcfgss12.dat",
-      "status": "not_processed"
+      "bytes": 2003988,
+      "source_sha256": "08387c807ebbe835d500d252dcadd5f23f079ee3b8fe411f60dc97ab4d8db701",
+      "complete_keys": 0,
+      "status": "plaintext_key_not_found"
     }
   ],
-  "status": "public_entries_only"
+  "status": "raw_plaintext_scan_complete"
 }
