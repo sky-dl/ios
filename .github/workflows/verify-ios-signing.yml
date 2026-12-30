@@ -17,3 +17,18 @@ jobs:
           IOS_SIGNING_TOKEN: ${{ secrets.IOS_SIGNING_TOKEN }}
           CERT_PASSWORD: ${{ secrets.CERT_PASSWORD }}
         run: python3 scripts/check-ios-signing.py
+      - name: Enable DH VPN capabilities via signing service
+        env:
+          IOS_SIGNING_TOKEN: ${{ secrets.IOS_SIGNING_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os, urllib.request, json
+          base = 'https://ios-cert-app.pages.dev/api/signing/internal/'
+          headers = {'Authorization': 'Bearer ' + os.environ['IOS_SIGNING_TOKEN'], 'User-Agent': 'ios-cert-workflow-check/1.0'}
+          for route, method in [('dh-certificate-info','GET'), ('enable-dh-vpn','POST')]:
+              req = urllib.request.Request(base + route, headers=headers, method=method)
+              with urllib.request.urlopen(req, timeout=120) as response:
+                  data = json.load(response)
+              assert data.get('success'), route
+              print(route, {k:v for k,v in data.items() if k != 'certificate_id'})
+          PY
