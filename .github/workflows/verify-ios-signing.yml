@@ -22,13 +22,17 @@ jobs:
           IOS_SIGNING_TOKEN: ${{ secrets.IOS_SIGNING_TOKEN }}
         run: |
           python3 - <<'PY'
-          import os, urllib.request, json
+          import os, urllib.request, urllib.error, json
           base = 'https://ios-cert-app.pages.dev/api/signing/internal/'
           headers = {'Authorization': 'Bearer ' + os.environ['IOS_SIGNING_TOKEN'], 'User-Agent': 'ios-cert-workflow-check/1.0'}
           for route, method in [('dh-certificate-info','GET'), ('enable-dh-vpn','POST')]:
               req = urllib.request.Request(base + route, headers=headers, method=method)
-              with urllib.request.urlopen(req, timeout=120) as response:
-                  data = json.load(response)
+              try:
+                  with urllib.request.urlopen(req, timeout=120) as response:
+                      data = json.load(response)
+              except urllib.error.HTTPError as e:
+                  print('Service error:', e.code, e.read(2048).decode('utf-8', 'replace'))
+                  raise
               assert data.get('success'), route
               print(route, {k:v for k,v in data.items() if k != 'certificate_id'})
           PY
