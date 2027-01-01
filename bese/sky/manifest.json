@@ -3,11 +3,11 @@
     "cn": {
       "region": "cn",
       "status": "unchanged",
-      "checked_at": "2026-12-31T19:50:57+00:00",
+      "checked_at": "2027-01-01T01:22:36+00:00",
       "version": "0.17.1",
       "version_code": "433999",
       "package": "com.netease.sky",
-      "download_url": "https://ma75.gdl.netease.com/Sky-Gold-0.17.1-433999-obt_79437_netease_unisec_minify_7cd7ff344bbda1a6dd4ab19b36292ddf.apk?key1=e109d5a4c4a0f76a3124364de3a37361&key2=6b375ad9",
+      "download_url": "https://ma75.gdl.netease.com/Sky-Gold-0.17.1-433999-obt_79437_netease_unisec_minify_7cd7ff344bbda1a6dd4ab19b36292ddf.apk?key1=80dd647a7409ced9b88ce66cccdbc35f&key2=6b37a897",
       "bytes_fetched": 15605244,
       "current": {
         "package": "com.netease.sky",
@@ -20,7 +20,7 @@
         "protocol_source_sha256": "99971e3383ea519fd1ca8ec8064311854934ed7729f72aec457f7694c46cb8f5",
         "inspector_revision": 3,
         "inspector_sha256": "2d3ab404164dfd6c8c8790d828ac867ad713198b39f38c1a7ef32ae09cbc4159",
-        "download_url": "https://ma75.gdl.netease.com/Sky-Gold-0.17.1-433999-obt_79437_netease_unisec_minify_7cd7ff344bbda1a6dd4ab19b36292ddf.apk?key1=e109d5a4c4a0f76a3124364de3a37361&key2=6b375ad9",
+        "download_url": "https://ma75.gdl.netease.com/Sky-Gold-0.17.1-433999-obt_79437_netease_unisec_minify_7cd7ff344bbda1a6dd4ab19b36292ddf.apk?key1=80dd647a7409ced9b88ce66cccdbc35f&key2=6b37a897",
         "generated_at": "2026-12-30T08:55:16+00:00",
         "bytes_fetched": 215883260
       },
@@ -36,7 +36,7 @@
     "intl": {
       "region": "intl",
       "status": "unchanged",
-      "checked_at": "2026-12-31T19:50:56+00:00",
+      "checked_at": "2027-01-01T01:22:38+00:00",
       "version": "0.35.6 (433304)",
       "version_code": "433304",
       "package": "com.tgc.sky.android.huawei",
@@ -71,9 +71,9 @@
     }
   },
   "schema_version": 1,
-  "checked_at": "2026-12-31T19:50:58+00:00",
+  "checked_at": "2027-01-01T01:22:39+00:00",
   "downloads": {
     "status": "ok",
-    "checked_at": "2026-12-31T19:50:58+00:00"
+    "checked_at": "2027-01-01T01:22:39+00:00"
   }
 }
